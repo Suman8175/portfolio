@@ -1,3 +1,329 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="MADT Unit 3 notes: Android Classes and Basics."><title>Unit 3: Android Classes and Basics | MADT Notes</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><div class="app-shell"><header class="mobile-header"><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="mobile-brand" href="index.html"><span class="brand-mark">M</span><strong>MADT notes</strong></a></header><div class="sidebar-backdrop" id="sidebar-backdrop"></div><aside class="sidebar" id="sidebar"><div class="sidebar-header"><a class="brand" href="index.html" aria-label="MADT notes home"><span class="brand-mark">M</span><span class="brand-text"><strong>MADT notes</strong><small>Mobile app development</small></span></a><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Fold / Expand sidebar" title="Fold / Expand sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9-3 3 3 3"/></svg></button></div><p class="side-kicker">Course map / 7 units</p><nav class="unit-nav" aria-label="MADT units"><a class="unit-link" href="unit1.html" data-title="01: Kotlin foundations"><span class="unit-number">01</span><span class="unit-name">Kotlin foundations</span></a><a class="unit-link" href="unit2.html" data-title="02: Java &amp; OOPS"><span class="unit-number">02</span><span class="unit-name">Java &amp; OOPS</span></a><a class="unit-link" href="unit3.html" data-title="03: Android basics"><span class="unit-number">03</span><span class="unit-name">Android basics</span></a><a class="unit-link" href="unit4.html" data-title="04: User interface"><span class="unit-number">04</span><span class="unit-name">User interface</span></a><a class="unit-link" href="unit5.html" data-title="05: Advanced topics"><span class="unit-number">05</span><span class="unit-name">Advanced topics</span></a><a class="unit-link" href="unit6.html" data-title="06: Graphics &amp; media"><span class="unit-number">06</span><span class="unit-name">Graphics &amp; media</span></a><a class="unit-link" href="unit7.html" data-title="07: Package &amp; monetize"><span class="unit-number">07</span><span class="unit-name">Package &amp; monetize</span></a></nav><div class="sidebar-footer">Pokhara University &middot; BCA<span>keep learning / keep shipping</span></div></aside><main class="main"><div class="topline"><span><span class="crumb">MADT</span> / unit 03</span><span class="status">notes in progress</span></div><div class="content"><header class="hero"><div><p class="eyebrow">Unit 03 / 9 hours</p><h1>Android Classes and Basics</h1><p class="hero-copy">Meet the core Android building blocks, then follow the journey from a new project to a multi-screen app.</p></div><div class="unit-stamp"><strong>03</strong><span>Make it run.</span><small>ANDROID CORE</small></div></header><div class="reading-tools"><p class="section-label">Topics in this unit</p><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="topic-search" type="search" placeholder="Filter topics" aria-label="Filter topics"></label></div><section class="notes-body"><div class="topic-index"><article class="topic-card"><h3>Android fundamentals</h3><p>Learn the application model, project structure, and platform vocabulary.</p></article><article class="topic-card"><h3>Creating an Android app</h3><p>Set up a project and understand what the starter files do.</p></article><article class="topic-card"><h3>The manifest file</h3><p>Declare app components, permissions, and essential metadata.</p></article><article class="topic-card"><h3>Activity and lifecycle</h3><p>Understand states, callbacks, and how Android manages screens.</p></article><article class="topic-card"><h3>Splash and login activities</h3><p>Create entry screens and move users into the main experience.</p></article><article class="topic-card"><h3>Intents and permissions</h3><p>Launch activities, pass information, and request access responsibly.</p></article><article class="topic-card"><h3>Fragments</h3><p>Compose reusable pieces of a screen and manage their lifecycle.</p></article></div><p class="empty-state" id="empty-state">No topic matches that search yet.</p><div class="callout"><strong>Notes status</strong>This unit is mapped to the course outline and ready for detailed examples, diagrams, and exercises.</div></section><div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MADT Unit 3 notes: Android Classes and Basics.">
+  <title>Unit 3: Android Classes and Basics | MADT Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261118">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="mobile-header">
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="mobile-brand" href="index.html"><span class="brand-mark">M</span><strong>MADT notes</strong></a>
+    </header>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a class="brand" href="index.html" aria-label="MADT notes home"><span class="brand-mark">M</span><span class="brand-text"><strong>MADT notes</strong><small>Mobile app development</small></span></a>
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Fold / Expand sidebar" title="Fold / Expand sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9-3 3 3 3"/></svg>
+        </button>
+      </div>
+      <p class="side-kicker">Course map / 7 units</p>
+      <nav class="unit-nav" aria-label="MADT units">
+        <a class="unit-link" href="unit1.html" data-title="01: Kotlin foundations"><span class="unit-number">01</span><span class="unit-name">Kotlin foundations</span></a>
+        <a class="unit-link" href="unit2.html" data-title="02: Android OS and basics"><span class="unit-number">02</span><span class="unit-name">Android OS and basics</span></a>
+        <a class="unit-link" href="unit3.html" data-title="03: Android basics"><span class="unit-number">03</span><span class="unit-name">Android basics</span></a>
+        <a class="unit-link" href="unit4.html" data-title="04: User interface"><span class="unit-number">04</span><span class="unit-name">User interface</span></a>
+        <a class="unit-link" href="unit5.html" data-title="05: Advanced topics"><span class="unit-number">05</span><span class="unit-name">Advanced topics</span></a>
+        <a class="unit-link" href="unit6.html" data-title="06: Graphics &amp; media"><span class="unit-number">06</span><span class="unit-name">Graphics &amp; media</span></a>
+        <a class="unit-link" href="unit7.html" data-title="07: Package &amp; monetize"><span class="unit-number">07</span><span class="unit-name">Package &amp; monetize</span></a>
+      </nav>
+      <div class="sidebar-footer">Pokhara University &middot; BCA<span>keep learning / keep shipping</span></div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span><span class="crumb">MADT</span> / unit 03</span><span class="status">notes in progress</span></div>
+      <div class="content">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">Unit 03 / 9 hours</p>
+            <h1>Android Classes and Basics</h1>
+            <p class="hero-copy">Meet the core Android building blocks, then follow the journey from a new project to a multi-screen app.</p>
+          </div>
+          <div class="unit-stamp"><strong>03</strong><span>Make it run.</span><small>ANDROID CORE</small></div>
+        </header>
+        <div class="reading-tools">
+          <p class="section-label">Topics in this unit</p>
+          <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="topic-search" type="search" placeholder="Filter topics" aria-label="Filter topics"></label>
+        </div>
+        <section class="notes-body">
+          <div class="topic-index">
+            <a class="topic-card" href="#jetpack-compose"><h3>3.1 Introduction to Jetpack Compose</h3><p>Build native Android UI using Kotlin and declarative Composable functions.</p></a>
+            <a class="topic-card" href="#compose-vs-xml"><h3>3.1.1 Jetpack Compose vs XML</h3><p>Compare declarative Compose UI with the traditional XML-based approach.</p></a>
+            <a class="topic-card" href="#compose-setup"><h3>3.1.2 Setting Up Compose in Android Studio</h3><p>Create a Compose project and run the first Jetpack Compose application.</p></a>
+            <a class="topic-card" href="#composable-function"><h3>3.2 Composable Function</h3><p>Create, reuse, and update user interface elements with Composable functions.</p></a>
+            <a class="topic-card" href="#reusable-ui-components"><h3>3.2.1 Reusable UI Components</h3><p>Build UI components once and reuse them across an application.</p></a>
+          </div>
+          <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
+          <div class="notes-content">
+            <h2 id="jetpack-compose">3.1 Introduction to Jetpack Compose</h2>
+            <h3>What is Jetpack Compose?</h3>
+            <p>Jetpack Compose is a modern user interface (UI) toolkit developed by Google for building native Android applications using the Kotlin programming language. It allows developers to create user interfaces directly through Kotlin code without the need to write separate XML layout files.</p>
+            <p>Jetpack Compose uses a declarative programming approach, which means developers describe what the user interface should look like, and Compose automatically manages how it is displayed and updated when the application data changes.</p>
+            <p>In traditional Android development, XML files are used to design layouts, while Java or Kotlin code is used to control their behavior. Jetpack Compose simplifies this process by allowing developers to define both the UI structure and its behavior using Kotlin.</p>
+            <p>For example, developers can create buttons, text fields, images, and other UI components using simple Kotlin functions.</p>
+            <p>Jetpack Compose is Google's recommended modern toolkit for Android UI development.</p>
+
+            <h3>Features of Jetpack Compose</h3>
+            <ol>
+              <li><strong>Declarative UI:</strong> Developers describe what the interface should display instead of manually controlling how each UI element is updated.</li>
+              <li><strong>Less Code:</strong> Jetpack Compose reduces the amount of code required to create and manage user interfaces compared to traditional XML-based development.</li>
+              <li><strong>Kotlin-Based:</strong> It uses Kotlin to define UI components, layouts, and their behavior without requiring separate XML layout files.</li>
+              <li><strong>Reusable Components:</strong> UI components are created using functions called Composable functions, which can be reused throughout the application.</li>
+              <li><strong>Automatic UI Updates:</strong> When application data or state changes, Jetpack Compose automatically updates the affected parts of the user interface. This process is called recomposition.</li>
+              <li><strong>Live Preview:</strong> Android Studio provides a preview feature that allows developers to view UI designs without running the entire application on a device.</li>
+              <li><strong>Material Design Support:</strong> Jetpack Compose supports Material Design components for creating attractive and consistent user interfaces.</li>
+              <li><strong>Interoperability:</strong> Jetpack Compose can work with traditional Android Views, allowing developers to use Compose and XML-based interfaces in the same application.</li>
+            </ol>
+
+            <h3>Basic Components of Jetpack Compose</h3>
+            <p>Jetpack Compose provides several built-in components for designing user interfaces.</p>
+            <table>
+              <thead><tr><th>Component</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td>Text()</td><td>Displays text on the screen.</td></tr>
+                <tr><td>TextField()</td><td>Allows users to enter and edit text.</td></tr>
+                <tr><td>Button()</td><td>Creates a clickable button.</td></tr>
+                <tr><td>Image()</td><td>Displays an image.</td></tr>
+                <tr><td>Checkbox()</td><td>Allows users to select or deselect an option.</td></tr>
+                <tr><td>Row()</td><td>Arranges UI components horizontally.</td></tr>
+                <tr><td>Column()</td><td>Arranges UI components vertically.</td></tr>
+                <tr><td>Box()</td><td>Places UI components inside a container, allowing them to overlap.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Basic Example of Jetpack Compose</h3>
+            <div class="code-card"><pre><code>@Composable
+fun Greeting() {
+    Column {
+        Text(text = "Welcome to Android")
+
+        Button(onClick = { }) {
+            Text(text = "Click Me")
+        }
+    }
+}</code></pre></div>
+            <p><strong>Explanation:</strong></p>
+            <ul>
+              <li>@Composable indicates that the function is used to define a UI component.</li>
+              <li>Column arranges the components vertically.</li>
+              <li>Text displays a message on the screen.</li>
+              <li>Button creates a clickable button.</li>
+              <li>onClick defines the action to perform when the button is clicked.</li>
+            </ul>
+
+            <h2 id="compose-vs-xml">3.1.1 Jetpack Compose vs XML</h2>
+            <p>Traditionally, Android applications use XML (Extensible Markup Language) to design user interfaces. XML defines the structure and appearance of UI elements, while Kotlin or Java handles their behavior.</p>
+            <p>Jetpack Compose is a modern alternative to the traditional XML-based UI system. It allows developers to create user interfaces directly using Kotlin functions.</p>
+            <p>The main difference is that XML-based Android UI development generally follows an imperative approach for updating views, whereas Jetpack Compose follows a declarative approach.</p>
+            <h3>Difference Between Jetpack Compose and XML</h3>
+            <table>
+              <thead><tr><th>Basis</th><th>Jetpack Compose</th><th>XML-Based UI</th></tr></thead>
+              <tbody>
+                <tr><td>Definition</td><td>A modern toolkit for creating Android UI using Kotlin.</td><td>A traditional approach that defines Android layouts using XML.</td></tr>
+                <tr><td>Programming approach</td><td>Declarative approach.</td><td>Traditionally uses imperative view updates.</td></tr>
+                <tr><td>Language</td><td>Uses Kotlin.</td><td>Uses XML for layout and Java or Kotlin for logic.</td></tr>
+                <tr><td>UI Design</td><td>UI is created using Composable functions.</td><td>UI is defined in separate XML layout files.</td></tr>
+                <tr><td>Code Complexity</td><td>Generally requires less code.</td><td>Often requires more code for UI and event handling.</td></tr>
+                <tr><td>UI Updates</td><td>Automatically updates affected UI when state changes.</td><td>Developers often update views manually or use data binding.</td></tr>
+                <tr><td>Reusability</td><td>UI components can be reused through Composable functions.</td><td>UI elements can be reused through layout files and custom views.</td></tr>
+                <tr><td>Preview</td><td>Supports Compose Preview in Android Studio.</td><td>Supports XML Layout Editor and Design Preview.</td></tr>
+                <tr><td>UI Components</td><td>Uses Text, Button, Column, Row, etc.</td><td>Uses TextView, Button, LinearLayout, etc.</td></tr>
+                <tr><td>Development</td><td>Recommended for modern Android UI development.</td><td>Common in older applications and still supported.</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Advantages of Jetpack Compose over XML</h3>
+            <ol>
+              <li><strong>Simplified Development:</strong> Jetpack Compose allows developers to create interfaces using Kotlin without maintaining separate XML layouts.</li>
+              <li><strong>Reduced Code:</strong> It reduces repetitive code and makes UI development simpler.</li>
+              <li><strong>Automatic UI Updates:</strong> Compose updates the interface automatically when the underlying state changes.</li>
+              <li><strong>Better Code Reusability:</strong> Composable functions can be reused in different screens and applications.</li>
+              <li><strong>Faster UI Development:</strong> Developers can use previews, reusable components, and built-in UI elements to develop interfaces more efficiently.</li>
+              <li><strong>Easier UI Maintenance:</strong> Since related UI elements and their behavior can be defined together, developers can more easily understand and modify their code.</li>
+            </ol>
+
+            <h2 id="compose-setup">3.1.2 Setting Up Compose in Android Studio</h2>
+            <p>To develop Android applications using Jetpack Compose, developers need to install Android Studio and create a project with Compose support.</p>
+            <p>Android Studio provides built-in support for Jetpack Compose, including code completion, UI previews, debugging tools, and project templates.</p>
+
+            <h3>Requirements</h3>
+            <p>Before setting up Jetpack Compose, the following requirements should be fulfilled:</p>
+            <ol>
+              <li><strong>Android Studio:</strong> Install a recent stable version of Android Studio.</li>
+              <li><strong>Kotlin:</strong> Basic knowledge of the Kotlin programming language is required.</li>
+              <li><strong>Android SDK:</strong> Required SDK components must be installed.</li>
+              <li><strong>Android Emulator or Physical Device:</strong> Used for testing and running the application.</li>
+              <li><strong>Internet Connection:</strong> Required for downloading development tools and Gradle dependencies.</li>
+            </ol>
+
+            <h3>Steps to Set Up Jetpack Compose</h3>
+            <h4>Step 1: Open Android Studio</h4>
+            <p>Launch Android Studio on your computer. From the welcome screen, select New Project to create a new Android application.</p>
+            <figure class="diagram-card">
+              <img src="images/Step_1.jpg" alt="Android Studio welcome screen with New Project selected" width="936" height="802">
+            </figure>
+
+            <h4>Step 2: Select Project Template</h4>
+            <p>In the project template window, select Empty Activity and click Next. In current Android Studio versions, this template provides Jetpack Compose support by default.</p>
+            <figure class="diagram-card">
+              <img src="images/Step_2.jpg" alt="Android Studio project template window with Empty Activity selected" width="2186" height="1560">
+            </figure>
+
+            <h4>Step 3: Configure Project Details</h4>
+            <p>Enter the application name, package name, and project location. Select Kotlin as the programming language and choose a suitable minimum SDK version. Jetpack Compose supports API level 21 and above.</p>
+            <figure class="diagram-card">
+              <img src="images/Step_3.jpg" alt="Android Studio project configuration screen" width="1400" height="1054">
+            </figure>
+
+            <h4>Step 4: Create the Project</h4>
+            <p>Click Finish. Android Studio creates the project with the necessary Compose configuration and dependencies. Allow Gradle synchronization to complete.</p>
+            <figure class="diagram-card">
+              <img src="images/Step_4.jpg" alt="Android Studio project creation and Gradle synchronization screen" width="3584" height="2274">
+            </figure>
+
+            <h4>Step 5: Write Compose UI Code</h4>
+            <p>Open MainActivity.kt and create a Composable function using the @Composable annotation. Define UI elements using components such as Text, Button, Row, and Column.</p>
+
+            <h4>Step 6: Run the Application</h4>
+            <p>Select an Android emulator or connected physical device, then click the Run button. Android Studio builds the project and displays the application on the selected device.</p>
+
+            <h3>First Jetpack Compose Application</h3>
+            <p>After creating a Compose project, a simple application can be written in the MainActivity.kt file.</p>
+            <div class="code-card"><pre><code>package com.example.myfirstapp
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            MyScreen()
+        }
+    }
+}
+
+@Composable
+fun MyScreen() {
+    Column {
+        Text(text = "Hello Jetpack Compose")
+
+        Button(onClick = { }) {
+            Text(text = "Click Me")
+        }
+    }
+}</code></pre></div>
+
+            <h3>Explanation of the Code</h3>
+            <ol>
+              <li><strong>ComponentActivity:</strong> The base Activity class used to host the Jetpack Compose interface.</li>
+              <li><strong>onCreate():</strong> An Activity lifecycle method called when the Activity is created.</li>
+              <li><strong>setContent { }:</strong> Sets the Activity's user interface using Jetpack Compose instead of loading an XML layout.</li>
+              <li><strong>@Composable:</strong> An annotation used to identify a function that defines part of the UI.</li>
+              <li><strong>MyScreen():</strong> A user-defined Composable function containing the UI components.</li>
+              <li><strong>Column:</strong> A layout component that arranges its children vertically.</li>
+              <li><strong>Text:</strong> Displays the message "Hello Jetpack Compose".</li>
+              <li><strong>Button:</strong> Creates a clickable button with the text "Click Me". Its onClick block is currently empty.</li>
+            </ol>
+
+            <h2 id="composable-function">3.2 Composable Function</h2>
+            <h3>Introduction</h3>
+            <p>A Composable Function is a special Kotlin function used to create and display User Interface (UI) elements in Jetpack Compose. It allows developers to build Android application interfaces using Kotlin code instead of XML layouts.</p>
+            <p>In Jetpack Compose, UI elements such as text, buttons, images, text fields, and layouts are created using composable functions.</p>
+            <p>A composable function is identified by the @Composable annotation, which tells the Compose compiler that the function is used as part of the UI.</p>
+
+            <h3>Characteristics of Composable Functions</h3>
+            <ol>
+              <li><strong>Declarative UI:</strong> Composable functions describe what the UI should display rather than manually controlling how UI elements are created and updated.</li>
+              <li><strong>Kotlin-Based:</strong> The user interface is created using Kotlin programming without requiring separate XML layout files.</li>
+              <li><strong>Reusable:</strong> A composable function can be called multiple times from different parts of an application.</li>
+              <li><strong>Modular:</strong> Complex interfaces can be divided into smaller composable functions, making the code easier to understand and maintain.</li>
+              <li><strong>Dynamic UI:</strong> Composable functions can display different information based on the data provided to them.</li>
+              <li><strong>Automatic UI Updates:</strong> Jetpack Compose automatically updates the required parts of the UI when the state changes. This process is called recomposition.</li>
+            </ol>
+
+            <h2 id="reusable-ui-components">3.2.1 Reusable UI Components</h2>
+            <p>A Reusable UI Component is a user interface element that is created once and can be used multiple times in different parts of an application.</p>
+            <p>In Jetpack Compose, reusable UI components are created using composable functions. Instead of writing the same UI code repeatedly, developers can define a composable function and call it whenever required.</p>
+            <p>Reusable components can accept parameters to display different content or apply different styles without changing the original function.</p>
+            <p>For example, an application may contain several buttons with the same design but different labels. Instead of creating each button separately, a single reusable composable function can be used.</p>
+
+            <h3>Example: Reusable Text Component</h3>
+            <div class="code-card"><pre><code>@Composable
+fun CustomText(message: String) {
+    Text(text = message,
+        fontSize = 20.sp)
+}</code></pre></div>
+
+            <h3>Example: Resuable TextField Component</h3>
+            <div class="code-card"><pre><code>@Composable
+fun CustomTextField(
+    value: String,
+    label: String,
+    onValueChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth()
+    )
+}</code></pre></div>
+
+            <h3>Example: Reusable Button Component</h3>
+            <div class="code-card"><pre><code>@Composable
+fun CustomButton(
+    text: String,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(text = text)
+    }
+}</code></pre></div>
+
+            <h3>Using the component:</h3>
+            <div class="code-card"><pre><code>@Composable
+fun HomeScreen() {
+    Column {
+        CustomText(message = "Welcome to Android")
+        CustomText(message = "Learn Jetpack Compose")
+        CustomText(message = "Reusable UI Components")
+    }
+}</code></pre></div>
+
+            <h3>Advantages of Reusable UI Components</h3>
+            <ol>
+              <li><strong>Code Reusability:</strong> The same component can be used in multiple screens without writing duplicate code.</li>
+              <li><strong>Easy Maintenance:</strong> Changes made to a reusable component are reflected wherever that component is used.</li>
+              <li><strong>Consistency:</strong> Reusable components help maintain a consistent design throughout the application.</li>
+              <li><strong>Reduced Development Time:</strong> Developers can build applications faster by reusing existing components.</li>
+              <li><strong>Easy Testing:</strong> Smaller and independent UI components are easier to test and debug.</li>
+              <li><strong>Flexibility:</strong> Parameters allow a component to display different content and perform different actions.</li>
+            </ol>
+          </div>
+        </section>
+        <div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v=20261123"></script>
+</body>
+</html>
