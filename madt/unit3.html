@@ -60,6 +60,9 @@
             <a class="topic-card" href="#compose-setup"><h3>3.1.2 Setting Up Compose in Android Studio</h3><p>Create a Compose project and run the first Jetpack Compose application.</p></a>
             <a class="topic-card" href="#composable-function"><h3>3.2 Composable Function</h3><p>Create, reuse, and update user interface elements with Composable functions.</p></a>
             <a class="topic-card" href="#reusable-ui-components"><h3>3.2.1 Reusable UI Components</h3><p>Build UI components once and reuse them across an application.</p></a>
+            <a class="topic-card" href="#recomposition"><h3>3.2.2 Recomposition</h3><p>Understand how Compose updates relevant UI when observable state changes.</p></a>
+            <a class="topic-card" href="#layouts-theming"><h3>3.3 Layouts and Theming</h3><p>Explore Compose layout components and how they arrange content.</p></a>
+            <a class="topic-card" href="#layout-components"><h3>3.3.1 Layout Components</h3><p>Use Column, Row, and Box to measure and position composables.</p></a>
           </div>
           <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
           <div class="notes-content">
@@ -318,6 +321,59 @@ fun HomeScreen() {
               <li><strong>Easy Testing:</strong> Smaller and independent UI components are easier to test and debug.</li>
               <li><strong>Flexibility:</strong> Parameters allow a component to display different content and perform different actions.</li>
             </ol>
+
+            <h2 id="recomposition">3.2.2 Recomposition</h2>
+            <p>Recomposition is the process in which Jetpack Compose runs relevant composable functions again to update the UI. It can happen when a composable reads an observable state value and that value changes. For example, when a user types into an OutlinedTextField, its state changes and Compose can update the parts of the screen that use the new text.</p>
+
+            <h3>How recomposition works</h3>
+            <ol>
+              <li>During composition, a composable reads a state value and uses it to describe what appears on screen.</li>
+              <li>An event, such as a button click, changes that state value.</li>
+              <li>Compose schedules recomposition for the parts of the UI that read the changed state during composition.</li>
+              <li>The relevant code runs with the updated value. Compose can skip other parts when their inputs allow it.</li>
+            </ol>
+
+            <div class="code-card"><pre><code>@Composable
+fun CounterScreen() {
+    val count = remember { mutableStateOf(0) }
+
+    Column {
+        Text(text = "Count: ${count.value}")
+
+        Button(onClick = { count.value++ }) {
+            Text(text = "Increase")
+        }
+    }
+}</code></pre></div>
+
+            <p>The screen first displays Count: 0. When the user presses Increase, count.value changes to 1. The code that displays the count reads the updated state, so the screen shows Count: 1</p>
+
+            <h2 id="layouts-theming">3.3 Layouts and Theming</h2>
+            <h3 id="layout-components">3.3.1 Layout Components (Column, Row, and Box)</h3>
+            <p>A layout composable is a parent that measures and positions its child composables. Column, Row, and Box are the basic layouts used to build screens in Compose. They can be nested to create more complex arrangements.</p>
+
+            <table>
+              <thead><tr><th>Component</th><th>How it places children</th></tr></thead>
+              <tbody>
+                <tr><td>Column</td><td>Vertically, one below another</td></tr>
+                <tr><td>Row</td><td>Horizontally, next to one another</td></tr>
+                <tr><td>Box</td><td>In the same area, allowing children to overlap</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Arrangement and alignment</h3>
+            <p>Arrangement controls how children are distributed along the direction in which they are laid out. Alignment controls how they line up across that direction.</p>
+
+            <table>
+              <thead><tr><th>Component</th><th>Parameters</th><th>Example</th></tr></thead>
+              <tbody>
+                <tr><td>Column</td><td>verticalArrangement, horizontalAlignment</td><td>Add vertical spacing and center children horizontally.</td></tr>
+                <tr><td>Row</td><td>horizontalArrangement, verticalAlignment</td><td>Add horizontal spacing and center children vertically.</td></tr>
+                <tr><td>Box</td><td>contentAlignment for its children, or Modifier.align(...) for an individual child</td><td>Center the main content and place a label in the top-end corner.</td></tr>
+              </tbody>
+            </table>
+
+            <p>A Modifier changes how a composable is sized, positioned, displayed, or interacted with. For example, <code>Modifier.padding(16.dp)</code> adds spacing, and <code>Modifier.fillMaxWidth()</code> uses the available width when the parent supplies a finite width. dp is a density-independent unit used for sizes and spacing.</p>
           </div>
         </section>
         <div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div>
