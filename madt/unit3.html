@@ -350,30 +350,96 @@ fun CounterScreen() {
 
             <h2 id="layouts-theming">3.3 Layouts and Theming</h2>
             <h3 id="layout-components">3.3.1 Layout Components (Column, Row, and Box)</h3>
-            <p>A layout composable is a parent that measures and positions its child composables. Column, Row, and Box are the basic layouts used to build screens in Compose. They can be nested to create more complex arrangements.</p>
-
+            <p>A layout component is a composable that controls the size and position of the composables placed inside it. The outer composable is called the parent, and the composables inside it are called its children. For example, when two Text composables are placed inside a Row, the Row is their parent and places them side by side.</p>
+            <p>Jetpack Compose provides three basic layout components. Use Row to place items side by side, Column to place items one below another, and Box to position items within the same area. These components can be placed inside one another to build a complete screen.</p>
             <table>
               <thead><tr><th>Component</th><th>How it places children</th></tr></thead>
               <tbody>
-                <tr><td>Column</td><td>Vertically, one below another</td></tr>
-                <tr><td>Row</td><td>Horizontally, next to one another</td></tr>
-                <tr><td>Box</td><td>In the same area, allowing children to overlap</td></tr>
+                <tr><td>Row</td><td>Horizontally, from start to end</td></tr>
+                <tr><td>Column</td><td>Vertically, from top to bottom</td></tr>
+                <tr><td>Box</td><td>Within the same area, where children can overlap</td></tr>
               </tbody>
             </table>
 
-            <h3>Arrangement and alignment</h3>
-            <p>Arrangement controls how children are distributed along the direction in which they are laid out. Alignment controls how they line up across that direction.</p>
+            <h3>1. Row</h3>
+            <p>A Row places its children next to each other on a horizontal line.</p>
 
             <table>
-              <thead><tr><th>Component</th><th>Parameters</th><th>Example</th></tr></thead>
+              <thead><tr><th>Parameter</th><th>What it controls</th><th>Common values</th></tr></thead>
               <tbody>
-                <tr><td>Column</td><td>verticalArrangement, horizontalAlignment</td><td>Add vertical spacing and center children horizontally.</td></tr>
-                <tr><td>Row</td><td>horizontalArrangement, verticalAlignment</td><td>Add horizontal spacing and center children vertically.</td></tr>
-                <tr><td>Box</td><td>contentAlignment for its children, or Modifier.align(...) for an individual child</td><td>Center the main content and place a label in the top-end corner.</td></tr>
+                <tr><td>horizontalArrangement</td><td>How children are grouped or spaced along the width</td><td>Arrangement.Start, Arrangement.Center, Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)</td></tr>
+                <tr><td>verticalAlignment</td><td>How children line up within the row’s height</td><td>Alignment.Top, Alignment.CenterVertically, Alignment.Bottom</td></tr>
               </tbody>
             </table>
+            <div class="code-card"><pre><code>@Composable
+@Preview(showBackground = true, showSystemUi = true)
+fun RowLayout() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Student profile")
+        Text("Student Details")
+        Text("Student Marks")
+    }
+}</code></pre></div>
+            <figure class="diagram-card">
+              <img src="images/Row.png" alt="Row layout screenshot">
+            </figure>
 
-            <p>A Modifier changes how a composable is sized, positioned, displayed, or interacted with. For example, <code>Modifier.padding(16.dp)</code> adds spacing, and <code>Modifier.fillMaxWidth()</code> uses the available width when the parent supplies a finite width. dp is a density-independent unit used for sizes and spacing.</p>
+            <h3>2. Column</h3>
+            <p>A Column places its children one below another. By default, the first child is placed at the top, and the children are aligned at the start. A Column is useful for content that should be read from top to bottom, such as a form or a student’s details.</p>
+
+            <table>
+              <thead><tr><th>Parameter</th><th>What it controls</th><th>Common values</th></tr></thead>
+              <tbody>
+                <tr><td>verticalArrangement</td><td>How children are grouped or spaced along the height</td><td>Arrangement.Top, Arrangement.Center, Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)</td></tr>
+                <tr><td>horizontalAlignment</td><td>How children line up within the column’s width</td><td>Alignment.Start, Alignment.CenterHorizontally, Alignment.End</td></tr>
+              </tbody>
+            </table>
+            <div class="code-card"><pre><code>@Composable
+@Preview(showBackground = true, showSystemUi = true)
+fun ColumnLayout() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Student profile")
+        Text("Student Details")
+        Text("Student Marks")
+    }
+}</code></pre></div>
+            <figure class="diagram-card">
+              <img src="images/Column.png" alt="Column layout screenshot">
+            </figure>
+
+            <h3>3. Box</h3>
+            <p>A Box places its children within the same area. Each child can occupy the center, an edge, or a corner. When children overlap, they are drawn in declaration order by default, so a child written later appears on top of an earlier child.</p>
+            <div class="code-card"><pre><code>@Composable
+fun BoxLayout() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .padding(12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("Mobile Development")
+
+        Text(
+            text = "New",
+            modifier = Modifier.align(Alignment.BottomEnd)
+        )
+    }
+}</code></pre></div>
+            <figure class="diagram-card">
+              <img src="images/Box.png" alt="Box layout screenshot">
+            </figure>
           </div>
         </section>
         <div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div>
