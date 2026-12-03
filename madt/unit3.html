@@ -63,6 +63,11 @@
             <a class="topic-card" href="#recomposition"><h3>3.2.2 Recomposition</h3><p>Understand how Compose updates relevant UI when observable state changes.</p></a>
             <a class="topic-card" href="#layouts-theming"><h3>3.3 Layouts and Theming</h3><p>Explore Compose layout components and how they arrange content.</p></a>
             <a class="topic-card" href="#layout-components"><h3>3.3.1 Layout Components</h3><p>Use Column, Row, and Box to measure and position composables.</p></a>
+            <a class="topic-card" href="#custom-layout"><h3>3.3.2 Custom Layout in Android (Jetpack Compose)</h3><p>Build custom arrangements with the Layout composable.</p></a>
+            <a class="topic-card" href="#material-theme-styles"><h3>3.3.3 Material Theme and Styles (Applying Material Design Principles)</h3><p>Apply colors, typography, and shapes consistently across an app.</p></a>
+            <a class="topic-card" href="#state-management"><h3>3.4 State Management in Jetpack Compose</h3><p>Manage changing data and update the UI when state changes.</p></a>
+            <a class="topic-card" href="#remember-mutable-state"><h3>3.4.1 remember and mutableStateOf()</h3><p>Store and update state inside a composable.</p></a>
+            <a class="topic-card" href="#state-hoisting"><h3>3.4.2 State Hoisting</h3><p>Move state to a caller and report actions through callbacks.</p></a>
           </div>
           <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
           <div class="notes-content">
@@ -440,6 +445,236 @@ fun BoxLayout() {
             <figure class="diagram-card">
               <img src="images/Box.png" alt="Box layout screenshot">
             </figure>
+
+            <h3 id="custom-layout">3.3.2 Custom Layout in Android (Jetpack Compose)</h3>
+            <p>In Jetpack Compose, standard layouts like Row, Column, and Box arrange UI components vertically, horizontally, or stacked on top of each other. However, when a user interface requires a unique arrangement, built-in layouts are not enough. Jetpack Compose allows developers to build Custom Layouts using the Layout composable.</p>
+
+            <h4>How Layout Works in Compose (The 3-Phase Process)</h4>
+            <p>To render any UI element on the screen, Compose goes through three main steps in a single pass (meaning each child is measured only once for high performance):</p>
+            <ol>
+              <li><strong>Composition:</strong> Determines what UI components to show.</li>
+              <li><strong>Layout (Measurement &amp; Placement):</strong> Determines where to place the UI components and how big they should be.</li>
+              <li><strong>Drawing:</strong> Renders the UI components onto the screen pixels.</li>
+            </ol>
+            <p>Custom layouts work directly inside the Layout Phase, which consists of two sub-steps:</p>
+            <ol>
+              <li><strong>Measuring Children:</strong> Asking each child element how much space it needs based on given size limits (Constraints).</li>
+              <li><strong>Placing Children:</strong> Positioning each measured child at specific $(x, y)$ coordinates on the screen.</li>
+            </ol>
+
+            <h4>Core Components of the Layout Composable</h4>
+            <p>When creating a custom layout using the Layout() composable, you work with three key concepts:</p>
+            <table>
+              <thead><tr><th>Term</th><th>Role in Custom Layout</th></tr></thead>
+              <tbody>
+                <tr><td>measurables</td><td>A list of all child elements passed into the custom layout that need to be measured.</td></tr>
+                <tr><td>constraints</td><td>The minimum and maximum width/height limits passed down by the parent layout.</td></tr>
+                <tr><td>placeables</td><td>The result of measuring a measurable. A Placeable knows its exact final width and height and is ready to be drawn at $(x, y)$ coordinates.</td></tr>
+              </tbody>
+            </table>
+
+            <div class="code-card"><pre><code>@Composable
+fun MyCustomLayout(
+    modifier: Modifier = Modifier,
+    content: @Composable () -&gt; Unit
+) {
+    Layout(
+        modifier = modifier,
+        content = content,
+        measurePolicy = { measurables, constraints -&gt;
+
+var childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+
+            var placeable = measurables.map {
+                it.measure(childConstraints)
+            }
+            layout(
+                width = constraints.maxWidth,
+                height = constraints.maxHeight
+            ){
+                var xPosition = 0
+                var yPosition = 0
+                placeable.forEach { placeable -&gt;
+                    placeable.place(
+                        x=xPosition,
+                        y=yPosition
+                    )
+                    xPosition+= placeable.width
+                    yPosition+= placeable.height
+                }
+            }
+
+        }
+    )
+}</code></pre></div>
+
+            <h3 id="material-theme-styles">3.3.3 Material Theme and Styles (Applying Material Design Principles)</h3>
+            <p>In Android development with Jetpack Compose, Material Design is Google’s official design system for building clean, consistent, and user-friendly mobile interfaces. Instead of manually setting colors, font sizes, and button shapes on every individual screen, Jetpack Compose uses the MaterialTheme composable to apply styling rules across the entire application from one central place.</p>
+
+            <h4>Core Pillars of Material Design in Compose</h4>
+            <p>When MaterialTheme wraps your app's UI, it provides three main design pillars to all child composables:</p>
+            <ul>
+              <li><strong>Color (colorScheme):</strong> Defines a unified color palette (primary brand colors, background colors, text colors, and error colors). It also makes supporting Light Mode and Dark Mode automatic.</li>
+              <li><strong>Typography (typography):</strong> Defines a consistent scale of text styles (such as headlineLarge, titleMedium, bodyLarge, and labelSmall) so headings, paragraphs, and captions look uniform throughout the app.</li>
+              <li><strong>Shapes (shapes):</strong> Defines the corner roundness of UI containers like cards, buttons, and dialog boxes (e.g., small, medium, large rounded corners).</li>
+            </ul>
+
+            <h4>1. Defining Colors (Color.kt &amp; Theme.kt)</h4>
+            <p>Material Design uses semantic color roles rather than hardcoded color names. For example:</p>
+            <ul>
+              <li><strong>primary:</strong> The main brand color used for key buttons and active elements.</li>
+              <li><strong>onPrimary:</strong> The color of text or icons placed on top of the primary color (ensuring readable contrast).</li>
+              <li><strong>background / surface:</strong> The colors used for screens, cards, and sheets.</li>
+              <li><strong>onBackground / onSurface:</strong> The text/icon color placed on top of backgrounds and cards.</li>
+            </ul>
+            <p>Kotlin</p>
+            <div class="code-card"><pre><code>// Light and Dark Color Schemes
+private val LightColors = lightColorScheme(
+    primary = Color(0xFF6200EE),
+    onPrimary = Color.White,
+    background = Color(0xFFF6F6F6),
+    onBackground = Color.Black
+)
+
+private val DarkColors = darkColorScheme(
+    primary = Color(0xFFBB86FC),
+    onPrimary = Color.Black,
+    background = Color(0xFF121212),
+    onBackground = Color.White
+)</code></pre></div>
+
+            <h4>2. Defining Typography (Type.kt)</h4>
+            <p>Instead of repeating fontSize = 20.sp and fontWeight = FontWeight.Bold everywhere, you define reusable text styles inside a Typography object:</p>
+            <p>Kotlin</p>
+            <div class="code-card"><pre><code>val AppTypography = Typography(
+    headlineMedium = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp
+    ),
+    bodyLarge = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp
+    )
+)</code></pre></div>
+
+            <h4>3. Defining Shapes (Shape.kt or Theme.kt)</h4>
+            <p>Controls how sharp or rounded UI components appear:</p>
+            <p>Kotlin</p>
+            <div class="code-card"><pre><code>val AppShapes = Shapes(
+    small = RoundedCornerShape(4.dp),   // Used by small buttons/chips
+    medium = RoundedCornerShape(12.dp), // Used by cards
+    large = RoundedCornerShape(24.dp)   // Used by bottom sheets/dialogs
+)</code></pre></div>
+
+            <h3 id="state-management">3.4 State Management in Jetpack Compose</h3>
+            <h4>What is state?</h4>
+            <p>State is data that can change over time and affect what the user sees or how the interface behaves. In a login form, the text entered in the email field is state. In a shopping app, the number of items in the cart is state. Whether a confirmation dialog is open is also state.</p>
+            <p>State management means deciding where this data is stored, what can change it, and how the interface responds when it changes.</p>
+            <p>Jetpack Compose uses a declarative approach. You describe what the UI should display for the current state. When that state changes, Compose can run the parts of the UI that read it again. This process is called recomposition.</p>
+            <p>For example, a counter screen displays the current value of count. When the user taps Increase, the button updates count. Compose then updates the displayed value.</p>
+            <div class="code-card"><pre><code>flowchart LR
+    A["User taps Increase"] --&gt; B["Count changes"]
+    B --&gt; C["Compose updates the displayed count"]</code></pre></div>
+
+            <h3 id="remember-mutable-state">3.4.1 remember and mutableStateOf()</h3>
+            <p>remember and mutableStateOf() are often used together to manage state inside a composable. Each has a different job.</p>
+
+            <h4>1. remember</h4>
+            <p>A composable function can run again during recomposition. If it creates an ordinary local variable in its body, the variable is initialized again each time the function runs.</p>
+
+            <h4>2. mutableStateOf()</h4>
+            <p>mutableStateOf() creates a MutableState&lt;T&gt; object. Its .value property holds the current data.</p>
+
+            <div class="code-card"><pre><code>@Composable
+    @Preview(showBackground = true, showSystemUi = true)
+    fun DashboardPage(){
+
+        var count by rememberSaveable { mutableStateOf(0) }
+       Column (
+           modifier = Modifier.fillMaxSize(),
+           horizontalAlignment = Alignment.CenterHorizontally,
+           verticalArrangement = Arrangement.Center
+       ) {
+        Text(
+            text = "Count: ${count}",
+            fontSize = 55.sp
+        )
+           Row(){
+               Button(
+                   {
+                       count++
+                   }
+               ) {
+                    Text(text = "Increase")
+               }
+               Button(
+                   {
+                       count--
+                   }
+               ) {
+                   Text(text = "Decrease")
+               }
+           }
+       }
+    }</code></pre></div>
+
+            <h3 id="state-hoisting">3.4.2 State Hoisting</h3>
+            <p>State hoisting means moving state from a composable to its caller so the caller can control the value. The child composable receives the current value as a parameter and reports user actions through a callback.</p>
+
+            <h4>Benefits of state hoisting</h4>
+            <ul>
+              <li><strong>Reusability.</strong> The same composable can display values owned by different screens.</li>
+              <li><strong>Consistent UI.</strong> Components that share a value read from the same source. Clearing the student’s name updates both the field and the greeting.</li>
+              <li><strong>Clear responsibilities.</strong> The UI component displays the value and reports events. The state owner decides how to handle those events.</li>
+              <li><strong>Easier testing.</strong> You can supply a known value to a stateless composable and check which callback it calls after a user action.</li>
+            </ul>
+
+            <h4>State hoisting and state preservation</h4>
+            <p>State hoisting answers who owns the state. remember and rememberSaveable affect how long the value is kept. In the example, the screen uses remember to keep the name across recompositions while it remains in the composition. For a small value such as a name that should also survive activity recreation, such as after a rotation, the screen can use rememberSaveable.</p>
+
+            <div class="code-card"><pre><code>@Composable
+    @Preview(showBackground = true, showSystemUi = true)
+    fun ParentComponent() {
+
+        var count by rememberSaveable { mutableStateOf(0) }
+
+        ChildComponent(
+            count = count,
+            onIncrement = { count++ },
+            onDecrement = { count-- })
+
+    }
+
+
+@Composable
+    fun ChildComponent(
+        count: Int,
+        onIncrement: () -&gt; Unit,
+        onDecrement: () -&gt; Unit
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Count: ${count}",
+                fontSize = 55.sp
+            )
+            Row() {
+                Button(
+                    onIncrement
+                ) {
+                    Text(text = "Increase")
+                }
+                Button(
+                    onDecrement
+                ) {
+                    Text(text = "Decrease")
+                }
+            }
+        }
+    }</code></pre></div>
           </div>
         </section>
         <div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div>

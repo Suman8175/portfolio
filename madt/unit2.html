@@ -1216,7 +1216,102 @@ startActivity(intent)</code></pre></div>
             <li>Define an Activity. Explain its lifecycle with a diagram and describe its callback methods.</li>
             <li>Explain the Android Manifest file in detail.</li>
             <li>Define an Intent. Differentiate between an implicit Intent and an explicit Intent.</li>
-            <li>Write a program (WAP) to switch from <code>LoginActivity</code> to <code>DashboardActivity</code>.</li>
+            <li>
+              Write a program (WAP) to switch from <code>LoginActivity</code> to <code>DashboardActivity</code>.
+              <div class="assignment-answer">
+                <p><strong>Answer:</strong></p>
+                <h3>Step 1: Create the Login Screen</h3>
+                <div class="code-card"><pre><code>import android.*
+import androidx.*
+
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+setContent {
+ LoginPage()
+ }
+}
+}</code></pre></div>
+                <p>Note: Please Use which are needed. Here we have also use intent to switch from current screen to DashBoard Screen</p>
+                <div class="code-card"><pre><code>@Composable
+fun LoginPage() {
+
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text("Login Page")
+
+        // For TextBox of username if needed in Exam
+        OutlinedTextField(
+            value = username,
+            onValueChange = { username = it },
+            label = { Text(text = "Username") }
+        )
+
+        // For TextBox of password if needed in Exam
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text(text = "Password") }
+        )
+
+	//Button
+
+        Button(
+            onClick = {
+                //Here write logic if needed like if username=="username" &amp;&amp; password=="pass" then pass else fail
+                if (username.equals("username") &amp;&amp; password.equals("password")) {
+                    val intent = Intent(context, Dashoard::class.java)
+
+		  // Pass data to the next screen
+		    intent.putExtra("USERNAME", username)
+                    context.startActivity(intent)
+                }
+            }
+        ) {
+            Text(text = "Login")
+        }
+
+    }
+}</code></pre></div>
+                <h3>Step 2: Register the New Activity in Android Manifest File.</h3>
+                <div class="code-card"><pre><code>&lt;activity android:name=".Dashoard" /&gt;</code></pre></div>
+                <h3>Step 3: Create the Dashboard Screen</h3>
+                <div class="code-card"><pre><code>import android.*
+import androidx.*
+
+class Dashoard : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            DashboardPage()
+        }
+    }
+
+    @Composable
+    fun DashboardPage(){
+        val userName = intent.getStringExtra("USERNAME") ?: ""
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("Dashboard Page")
+        }
+    }
+
+}</code></pre></div>
+              </div>
+            </li>
           </ol>
         </section>
         <div class="next-unit"><p>Next: explore Android application development and user interfaces.</p><a href="unit3.html">Next unit &rarr;</a></div>
