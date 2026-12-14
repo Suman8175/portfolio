@@ -68,6 +68,7 @@
             <a class="topic-card" href="#state-management"><h3>3.4 State Management in Jetpack Compose</h3><p>Manage changing data and update the UI when state changes.</p></a>
             <a class="topic-card" href="#remember-mutable-state"><h3>3.4.1 remember and mutableStateOf()</h3><p>Store and update state inside a composable.</p></a>
             <a class="topic-card" href="#state-hoisting"><h3>3.4.2 State Hoisting</h3><p>Move state to a caller and report actions through callbacks.</p></a>
+            <a class="topic-card" href="#multiple-screen-size-orientation"><h3>3.5 Introduction to Multiple Screen Size and Orientation Interfaces</h3><p>Support Android applications across different screen sizes, densities, orientations, and resolutions.</p></a>
           </div>
           <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
           <div class="notes-content">
@@ -675,6 +676,77 @@ private val DarkColors = darkColorScheme(
             }
         }
     }</code></pre></div>
+                <h2 id="multiple-screen-size-orientation">3.5 Introduction to Multiple Screen Size and Orientation Interfaces:</h2>
+                <p>Android runs on a variety of devices that offer different screen sizes and densities. For applications. the Android system provides  consistent development environment across devices and handles most of the work to adjust each application's user interface to the screen on which it is displayed. At the same time, the system provides APIs that allow us to control our application's UI for specific screen sizes and densities, in order to optimize our UI design for different screen configurations. For example, we might want the UI for tablets that's different from UI for handsets.</p>
+                <p>Although the system performs scaling and resizing to make our application work on different screens, we should make the effort to optimize our application for different screen sizes and densities.</p>
+                <p>In doing so. we maximize the user experience for all devices and our users believe that our application was actually designed for their devices rather than simply stretched to fit the screen on their devices.</p>
+
+                <p><strong>For Supporting Multiple Screen Sizes and Orientation Following considered:</strong></p>
+
+                <ol>
+                  <li><strong>Screen Size:</strong>
+                    <ol type="a">
+                      <li>Actual physical size, measured as the screen's diagonal.</li>
+                      <li>For simplicity, Android groups all actual screen sizes into four generalized sizes: small, normal, large, and extra-large.</li>
+                    </ol>
+                  </li>
+                  <li><strong>Screen Density:</strong>
+                    <ol type="a">
+                      <li>The number of pixels within physical area or the screen: usually referred to as dpi (dots per inch) For example,  "low" density screen has fewer pixels within a given physical area, compared to a "normal" or "high" density screen.</li>
+                    </ol>
+                  </li>
+                  <li><strong>Orientation:</strong>
+                    <ol type="a">
+                      <li>The orientation of the screen from the user's point of view.</li>
+                      <li>This is either landscape or portrait. meaning that the screen's aspect ratio is either wide or tall respectively. Be aware that not only do different devices operate in different orientations by default. but the orientation can change at runtime when the user rotates the device.</li>
+                    </ol>
+                  </li>
+                  <li><strong>Resolution:</strong>
+                    <ol type="a">
+                      <li>The total number of physical pixels of</li>
+                      <li>When adding support for multiple screens, applications do not work directly with resolution: applications should be concerned only with screen size and density, specified by the generalized size and density groups.</li>
+                    </ol>
+                  </li>
+                </ol>
+
+                <h3>How to support multiple screens:</h3>
+
+                <h4>1. Explicitly Declare in The Manifest Which Screen Sizes Our Application Supports:</h4>
+                <p>By declaring which screen sizes our application supports, we can ensure that only devices with the screens we support can download our application. Declaring support for different screen sizes can also affect how the system draws our application on larger screens specifically, whether our application runs in screen compatibility mode.</p>
+                <p>To declare the screen sizes our application supports, we should include the &lt;supports-screens&gt; element in our manifest file.</p>
+
+                <h4>2. Use Window Size Classes</h4>
+                <p>Window size classes bucket the window into Compact / Medium / Expanded for width and height. They're based on the window, not the device, so they work correctly with split-screen, foldables, and desktop/Chromebook windows.</p>
+
+                <p><strong>Dependency:</strong></p>
+                <p>kotlin</p>
+                <div class="code-card"><pre><code>implementation("androidx.compose.material3.adaptive:adaptive:&lt;version&gt;")
+implementation("androidx.compose.material3:material3-window-size-class:&lt;version&gt;")</code></pre></div>
+
+                <p><strong>Usage:</strong></p>
+                <p>kotlin</p>
+                <div class="code-card"><pre><code>@Composable
+fun App() {
+    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+
+    when {
+        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) ->
+                ExpandedLayout()
+        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) ->
+                MediumLayout()
+        else -> CompactLayout()
+    }
+}</code></pre></div>
+
+                <h4>3. Provide Different Bitmap Drawables for Different Screen Densities:</h4>
+                <p>By default, Android scales our bitmap drawables (png.jpg, and .gif files) so that they render at the appropriate physical size on each
+    device.</p>
+                <p>For example, if our application provides bitmap drawables only for the baseline. medium screen density (mdpi). then the system scales them up when on high-density screen, and scales them down when on  low-density screen.</p>
+                <p>This scaling can cause artefacts in the bitmaps. To ensure our bitmaps look their best. we
+    should include alternative versions at different resolutions for different screen densities.</p>
+
+                <h4>4. Use the adaptive scaffolds from Material3</h4>
+                <p>Material 3 provides built-in adaptive components that automatically switch navigation and pane patterns based on screen width without manual when blocks.</p>
           </div>
         </section>
         <div class="next-unit"><p>Next: shape useful screens across devices.</p><a href="unit4.html">Next unit &rarr;</a></div>

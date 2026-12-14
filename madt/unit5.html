@@ -1,3 +1,162 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="MADT Unit 5 notes: Advanced Topics."><title>Unit 5: Advanced Topics | MADT Notes</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><div class="app-shell"><header class="mobile-header"><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="mobile-brand" href="index.html"><span class="brand-mark">M</span><strong>MADT notes</strong></a></header><div class="sidebar-backdrop" id="sidebar-backdrop"></div><aside class="sidebar" id="sidebar"><div class="sidebar-header"><a class="brand" href="index.html" aria-label="MADT notes home"><span class="brand-mark">M</span><span class="brand-text"><strong>MADT notes</strong><small>Mobile app development</small></span></a><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Fold / Expand sidebar" title="Fold / Expand sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9-3 3 3 3"/></svg></button></div><p class="side-kicker">Course map / 7 units</p><nav class="unit-nav" aria-label="MADT units"><a class="unit-link" href="unit1.html" data-title="01: Kotlin foundations"><span class="unit-number">01</span><span class="unit-name">Kotlin foundations</span></a><a class="unit-link" href="unit2.html" data-title="02: Java &amp; OOPS"><span class="unit-number">02</span><span class="unit-name">Java &amp; OOPS</span></a><a class="unit-link" href="unit3.html" data-title="03: Android basics"><span class="unit-number">03</span><span class="unit-name">Android basics</span></a><a class="unit-link" href="unit4.html" data-title="04: User interface"><span class="unit-number">04</span><span class="unit-name">User interface</span></a><a class="unit-link" href="unit5.html" data-title="05: Advanced topics"><span class="unit-number">05</span><span class="unit-name">Advanced topics</span></a><a class="unit-link" href="unit6.html" data-title="06: Graphics &amp; media"><span class="unit-number">06</span><span class="unit-name">Graphics &amp; media</span></a><a class="unit-link" href="unit7.html" data-title="07: Package &amp; monetize"><span class="unit-number">07</span><span class="unit-name">Package &amp; monetize</span></a></nav><div class="sidebar-footer">Pokhara University &middot; BCA<span>keep learning / keep shipping</span></div></aside><main class="main"><div class="topline"><span><span class="crumb">MADT</span> / unit 05</span><span class="status">notes in progress</span></div><div class="content"><header class="hero"><div><p class="eyebrow">Unit 05 / 6 hours</p><h1>Advanced Topics</h1><p class="hero-copy">Move beyond the screen into the systems that keep an app useful: notifications, background work, timing, and network communication.</p></div><div class="unit-stamp"><strong>05</strong><span>Go beyond taps.</span><small>APP SERVICES</small></div></header><div class="reading-tools"><p class="section-label">Topics in this unit</p><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="topic-search" type="search" placeholder="Filter topics" aria-label="Filter topics"></label></div><section class="notes-body"><div class="topic-index"><article class="topic-card"><h3>User notifications</h3><p>Give users timely updates without interrupting their flow.</p></article><article class="topic-card"><h3>Broadcast receivers</h3><p>Respond to system-wide or application-wide events.</p></article><article class="topic-card"><h3>Threads and async work</h3><p>Keep long-running work away from the main UI thread.</p></article><article class="topic-card"><h3>AsyncTask and handlers</h3><p>Coordinate background work and messages in classic Android patterns.</p></article><article class="topic-card"><h3>Alarms</h3><p>Schedule work for a future time or repeating interval.</p></article><article class="topic-card"><h3>Networking</h3><p>Connect applications to remote services and exchange data.</p></article></div><p class="empty-state" id="empty-state">No topic matches that search yet.</p><div class="callout"><strong>Notes status</strong>This unit is mapped to the course outline and ready for detailed examples, diagrams, and exercises.</div></section><div class="next-unit"><p>Next: make the app feel alive with visuals and media.</p><a href="unit6.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
+<body><div class="app-shell"><header class="mobile-header"><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="mobile-brand" href="index.html"><span class="brand-mark">M</span><strong>MADT notes</strong></a></header><div class="sidebar-backdrop" id="sidebar-backdrop"></div><aside class="sidebar" id="sidebar"><div class="sidebar-header"><a class="brand" href="index.html" aria-label="MADT notes home"><span class="brand-mark">M</span><span class="brand-text"><strong>MADT notes</strong><small>Mobile app development</small></span></a><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Fold / Expand sidebar" title="Fold / Expand sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9-3 3 3 3"/></svg></button></div><p class="side-kicker">Course map / 7 units</p><nav class="unit-nav" aria-label="MADT units"><a class="unit-link" href="unit1.html" data-title="01: Kotlin foundations"><span class="unit-number">01</span><span class="unit-name">Kotlin foundations</span></a><a class="unit-link" href="unit2.html" data-title="02: Java &amp; OOPS"><span class="unit-number">02</span><span class="unit-name">Java &amp; OOPS</span></a><a class="unit-link" href="unit3.html" data-title="03: Android basics"><span class="unit-number">03</span><span class="unit-name">Android basics</span></a><a class="unit-link" href="unit4.html" data-title="04: User interface"><span class="unit-number">04</span><span class="unit-name">User interface</span></a><a class="unit-link" href="unit5.html" data-title="05: Advanced topics"><span class="unit-number">05</span><span class="unit-name">Advanced topics</span></a><a class="unit-link" href="unit6.html" data-title="06: Graphics &amp; media"><span class="unit-number">06</span><span class="unit-name">Graphics &amp; media</span></a><a class="unit-link" href="unit7.html" data-title="07: Package &amp; monetize"><span class="unit-number">07</span><span class="unit-name">Package &amp; monetize</span></a></nav><div class="sidebar-footer">Pokhara University &middot; BCA<span>keep learning / keep shipping</span></div></aside><main class="main"><div class="topline"><span><span class="crumb">MADT</span> / unit 05</span><span class="status">notes in progress</span></div><div class="content"><header class="hero"><div><p class="eyebrow">Unit 05 / 6 hours</p><h1>Advanced Topics</h1><p class="hero-copy">Move beyond the screen into the systems that keep an app useful: notifications, background work, timing, and network communication.</p></div><div class="unit-stamp"><strong>05</strong><span>Go beyond taps.</span><small>APP SERVICES</small></div></header><div class="reading-tools"><p class="section-label">Topics in this unit</p><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="topic-search" type="search" placeholder="Filter topics" aria-label="Filter topics"></label></div><section class="notes-body">
+  <div class="topic-index">
+    <a class="topic-card" href="#sqlite"><h3>5.1 SQLite</h3><p>Introduction and basic structure concepts of SQLite.</p></a>
+    <a class="topic-card" href="#sqlite-introduction"><h3>5.1.1 Introduction to SQLite</h3><p>Features and uses of the SQLite database in Android applications.</p></a>
+    <a class="topic-card" href="#sqlite-basic-structure"><h3>5.1.2 Basic SQLite Structure Concepts</h3><p>Databases, tables, records, fields, keys, data types, and CRUD operations.</p></a>
+  </div>
+  <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
+  <div class="notes-content">
+    <h2 id="sqlite">5.1 SQLite</h2>
+
+    <h3 id="sqlite-introduction">5.1.1 Introduction to SQLite</h3>
+    <p>SQLite is a lightweight, open-source, relational database management system (RDBMS) used to store, manage, and retrieve data in a structured format. It is an embedded database, meaning it works directly inside an application without requiring a separate database server.</p>
+    <p>SQLite uses Structured Query Language (SQL) to perform database operations such as creating tables, inserting records, retrieving information, updating records, and deleting data.</p>
+    <p>In Android development, SQLite is used to store application data locally on the user's device. It allows applications to save and access information even when an internet connection is not available.</p>
+    <p>Unlike traditional database systems such as MySQL and PostgreSQL, SQLite does not require a separate server installation or complex configuration. It generally stores the complete database in a single file.</p>
+
+    <h3>Features of SQLite</h3>
+    <h4>1. Lightweight</h4>
+    <p>SQLite is a small database engine that requires relatively little memory and storage space. This makes it suitable for mobile devices and applications with limited resources.</p>
+
+    <h4>2. Serverless Architecture</h4>
+    <p>SQLite does not require a separate database server. The application communicates directly with the SQLite database engine to store and retrieve data.</p>
+
+    <h4>3. Zero Configuration</h4>
+    <p>SQLite does not require complex installation or database administration. Applications can create and use SQLite databases without setting up a separate server.</p>
+
+    <h4>4. Self-Contained</h4>
+    <p>SQLite is self-contained, meaning its main database functionality is available within the database library without requiring an external database server.</p>
+
+    <h4>5. Open Source and Free</h4>
+    <p>SQLite is freely available, and its source code is in the public domain. Developers can use it in personal, educational, and commercial applications.</p>
+
+    <h4>6. Supports SQL</h4>
+    <p>SQLite supports standard SQL operations such as CREATE, INSERT, SELECT, UPDATE, and DELETE for managing database records.</p>
+
+    <h4>7. Offline Data Storage</h4>
+    <p>SQLite stores data locally, allowing applications to access previously saved information without an internet connection.</p>
+
+    <h4>8. Reliable Data Management</h4>
+    <p>SQLite supports transactions with ACID properties (Atomicity, Consistency, Isolation, and Durability), which help maintain data accuracy and reliability even when an operation fails.</p>
+
+    <h3 id="sqlite-basic-structure">5.1.2 Basic SQLite Structure Concepts</h3>
+    <p>SQLite organizes and manages information using relational database concepts. Understanding these concepts is important because they explain how data is stored, connected, and accessed within a database.</p>
+    <p>The main structural concepts of SQLite are explained below.</p>
+
+    <h4>1. Database</h4>
+    <p>A database is an organized collection of related information that can be stored, accessed, and managed electronically.</p>
+    <p>In SQLite, a database is generally stored in a single file with an extension such as .db or .sqlite.</p>
+    <p>A database can contain multiple tables, indexes, views, and other database objects.</p>
+    <p>Example: A college management application may use a database named college.db to store student, teacher, course, and examination records.</p>
+
+    <h4>2. Table</h4>
+    <p>A table is a database object used to store related information in the form of rows and columns.</p>
+    <p>Each table represents a specific type of information, such as students, employees, products, or courses.</p>
+    <p>Example: Student Table</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student_ID</th><th>Name</th><th>Age</th><th>Course</th></tr></thead>
+        <tbody>
+          <tr><td>101</td><td>Ram</td><td>21</td><td>BSE</td></tr>
+          <tr><td>102</td><td>Sita</td><td>22</td><td>BCA</td></tr>
+          <tr><td>103</td><td>Hari</td><td>20</td><td>BBA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In this example, the Student table stores information about three students using four columns.</p>
+
+    <h4>3. Row (Record)</h4>
+    <p>A row, also called a record, represents a single entry in a database table.</p>
+    <p>Each row contains values for the columns defined in the table.</p>
+    <p>Example:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student_ID</th><th>Name</th><th>Age</th><th>Course</th></tr></thead>
+        <tbody><tr><td>101</td><td>Ram</td><td>21</td><td>BSE</td></tr></tbody>
+      </table>
+    </div>
+    <p>This row represents one student whose student ID is 101, name is Ram, age is 21, and course is BSE.</p>
+
+    <h4>4. Column (Field)</h4>
+    <p>A column, also called a field, represents a particular attribute or property of the information stored in a table.</p>
+    <p>Each column has a name and a declared data type that describes the kind of information it is intended to store.</p>
+    <p>Example: In the Student table:</p>
+    <ul>
+      <li>Student_ID represents the unique identification number.</li>
+      <li>Name represents the student's name.</li>
+      <li>Age represents the student's age.</li>
+      <li>Course represents the enrolled course.</li>
+    </ul>
+
+    <h4>5. Data Types</h4>
+    <p>A data type defines the kind of value that can be stored in a database field.</p>
+    <p>SQLite has five main storage classes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data type</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>NULL</td><td>Represents a missing or unknown value</td><td>NULL</td></tr>
+          <tr><td>INTEGER</td><td>Stores whole numbers</td><td>10, 25, 100</td></tr>
+          <tr><td>REAL</td><td>Stores decimal numbers</td><td>3.14, 75.5</td></tr>
+          <tr><td>TEXT</td><td>Stores characters and strings</td><td>"Ram", "Pokhara"</td></tr>
+          <tr><td>BLOB</td><td>Stores binary data</td><td>Image or file bytes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Unlike many traditional databases, SQLite uses flexible typing. A column's declared type generally determines its preferred type of data, but ordinary SQLite tables can store other types in that column under certain conditions. SQLite also supports stricter type enforcement through STRICT tables. sqlite.org+1</p>
+
+    <h4>6. Primary Key</h4>
+    <p>A primary key is a column or combination of columns used to uniquely identify each record in a database table.</p>
+    <p>A primary key prevents two records from having the same primary key value.</p>
+    <p>Example: In the Student table, Student_ID can be defined as the primary key because each student has a unique identification number.</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>primary-key.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>CREATE TABLE Student (
+    Student_ID INTEGER PRIMARY KEY,
+    Name TEXT,
+    Age INTEGER,
+    Course TEXT
+);</code></pre></div>
+    <p>Here, Student_ID is the primary key of the Student table.</p>
+
+    <h4>7. Foreign Key</h4>
+    <p>A foreign key is a column or group of columns used to establish a relationship between two database tables.</p>
+    <p>It generally refers to the primary key or another unique key of a related table.</p>
+
+    <h3>Basic SQLite Example</h3>
+    <p>The following example demonstrates how to create a Student table and perform basic database operations using SQL.</p>
+
+    <h4>Step 1: Create a table</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>create-table.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>CREATE TABLE Student (
+    Student_ID INTEGER PRIMARY KEY,
+    Name TEXT NOT NULL,
+    Age INTEGER,
+    Course TEXT
+);</code></pre></div>
+    <p>This creates a table named Student with four columns.</p>
+
+    <h4>Step 2: Insert records</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>insert-records.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>INSERT INTO Student (Student_ID, Name, Age, Course)
+VALUES (101, 'Ram', 21, 'BSE');
+
+INSERT INTO Student (Student_ID, Name, Age, Course)
+VALUES (102, 'Sita', 22, 'BCA');</code></pre></div>
+    <p>These statements insert two student records into the table.</p>
+
+    <h4>Step 3: Retrieve records</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>retrieve-records.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>SELECT * FROM Student;</code></pre></div>
+    <p>This retrieves all records from the Student table.</p>
+
+    <h4>Step 4: Update a record</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>update-record.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>UPDATE Student
+SET Age = 23
+WHERE Student_ID = 102;</code></pre></div>
+    <p>This changes the age of the student with ID 102 to 23.</p>
+
+    <h4>Step 5: Delete a record</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>delete-record.sql</span><button class="copy-code" type="button">Copy</button></div><pre><code>DELETE FROM Student
+WHERE Student_ID = 101;</code></pre></div>
+    <p>This deletes the record of the student whose ID is 101.</p>
+    <p>These four main data operations—Create, Read, Update, and Delete—are commonly known as CRUD operations.</p>
+  </div>
+</section><div class="next-unit"><p>Next: make the app feel alive with visuals and media.</p><a href="unit6.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
