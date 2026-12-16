@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="550" viewBox="0 0 720 550" font-family="Arial, sans-serif">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#475569"/></marker></defs>
+<text x="360" y="35" font-size="25" font-weight="bold" text-anchor="middle" fill="#172b4d">Synchronous Programming</text>
+<g stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M360 106V145"/><path d="M360 211V250"/><path d="M360 316V355"/><path d="M360 421V460"/></g>
+<g stroke-width="1.5"><rect x="260" y="62" width="200" height="44" rx="22" fill="#e2e8f0" stroke="#64748b"/><rect x="230" y="145" width="260" height="66" rx="9" fill="#eaf2ff" stroke="#2563eb"/><rect x="230" y="250" width="260" height="66" rx="9" fill="#eaf2ff" stroke="#2563eb"/><rect x="230" y="355" width="260" height="66" rx="9" fill="#eaf2ff" stroke="#2563eb"/><rect x="260" y="460" width="200" height="44" rx="22" fill="#e6f5ee" stroke="#16835b"/></g>
+<g text-anchor="middle" fill="#172b4d" font-size="19" font-weight="bold"><text x="360" y="90">Start</text><text x="360" y="173">Task 1</text><text x="360" y="278">Task 2</text><text x="360" y="383">Task 3</text><text x="360" y="488">End</text></g>
+<g text-anchor="middle" fill="#475569" font-size="15"><text x="360" y="195">Execute and complete</text><text x="360" y="300">Execute and complete</text><text x="360" y="405">Execute and complete</text></g>
+<g font-size="14" fill="#475569"><text x="377" y="235">After Task 1 completes</text><text x="377" y="340">After Task 2 completes</text></g>
+<text x="360" y="538" text-anchor="middle" font-size="15" fill="#475569">Tasks execute one after another.</text></svg>
