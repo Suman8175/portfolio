@@ -293,5 +293,173 @@ println(user.await())</code></pre></div>
 
   <h4>withContext</h4>
   <p>withContext(dispatcher) runs a block in the given context, suspends the caller until it finishes, returns the result, and then continues in the original context.</p>
+
+  <h2 id="coroutine-scopes">4.3 Coroutine Scopes and Dispatchers</h2>
+
+  <h3 id="scopes-and-globalscope">4.3.1 CoroutineScope and GlobalScope</h3>
+
+  <h4>A. CoroutineScope</h4>
+  <p><strong>Definition:</strong> A CoroutineScope defines the lifetime and boundary within which coroutines run. Every coroutine must be launched inside a scope. It keeps track of every coroutine that runs inside it. When the scope ends, all its coroutines are cancelled automatically.</p>
+  <p>Why scopes are needed:</p>
+  <ul>
+    <li>To track all running coroutines.</li>
+    <li>To cancel them together when work is no longer needed (e.g., when a screen closes).</li>
+    <li>To avoid memory leaks and wasted work.</li>
+  </ul>
+  <p>A scope needs a Job (to control the lifecycle) and a Dispatcher (to choose a thread).</p>
+  <p>Code for creating scope:</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>create-scope.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>val scope = CoroutineScope(Dispatchers.Default + Job())</code></pre></div>
+  <p>Example:</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>scope-example.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    val scope = CoroutineScope(Dispatchers.Default + Job())
+
+    val job = scope.launch {
+        delay(1000)
+        println("Task completed")
+    }
+
+    job.join()
+}</code></pre></div>
+
+  <h4>Types of Scopes</h4>
+  <p><strong>1. Lifecycle-aware scopes (recommended for Android):</strong></p>
+  <ul>
+    <li><code>viewModelScope</code> — lives with the ViewModel. Cancelled when the ViewModel is cleared.</li>
+    <li><code>lifecycleScope</code> — lives with the Activity or Fragment. Cancelled when it is destroyed.</li>
+  </ul>
+  <p>These scopes are the correct choice in Android apps. They stop coroutines automatically when the screen or ViewModel is gone.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>viewModelScope.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>class MainViewModel : ViewModel() {
+    fun loadData() {
+        viewModelScope.launch {
+            val user = repository.getUser()   // safe: cancelled if ViewModel dies
+            _uiState.value = user
+        }
+    }
+}</code></pre></div>
+  <p><strong>2. Custom scopes:</strong> you create a scope with a Job or SupervisorJob and decide when to cancel it.</p>
+  <p><strong>3. GlobalScope (avoid in normal apps):</strong></p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>globalscope-launch.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>GlobalScope.launch { ... }</code></pre></div>
+
+  <h4>B. GlobalScope</h4>
+  <p>GlobalScope is a singleton scope whose lifetime is the entire application process. Coroutines launched in it are not attached to any Job or parent.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>globalscope.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun main() {
+    GlobalScope.launch {
+        delay(1000)
+        println("Hello from GlobalScope")
+    }
+    println("Main continues")
+    Thread.sleep(2000)
+}</code></pre></div>
+  <div class="callout"><strong>Why GlobalScope is avoided</strong>GlobalScope has no parent, so nothing can cancel its coroutines for you. A long-running task can keep running after the user leaves the screen and can hold references to the Activity, which causes memory leaks. It also has no structured concurrency, so errors are harder to track. Use <code>viewModelScope</code> or <code>lifecycleScope</code> in apps, and keep GlobalScope only for small demos or tests.</div>
+
+  <h3 id="structured-concurrency">4.3.2 Structured Concurrency</h3>
+  <p>Structured concurrency is a design rule: every coroutine must run inside a scope, and a parent coroutine must not finish until all its child coroutines finish. Coroutines have a parent–child tree structure. A coroutine is cancelled by setting its Job to the cancelling state. The coroutine must check for cancellation at suspension points (like delay, or manually with ensureActive() / isActive). It is not forcibly killed.</p>
+  <p>Rules of structured concurrency:</p>
+  <ul>
+    <li>A child coroutine inherits the context of its parent (dispatcher, job, etc.) and only overrides what it changes.</li>
+    <li>A parent waits for all its children to complete.</li>
+    <li>If a child fails with an exception, it cancels the parent and all sibling coroutines (unless a SupervisorJob is used).</li>
+    <li>When a parent is cancelled, all children are cancelled.</li>
+    <li>A coroutine cannot "escape" its scope.</li>
+  </ul>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>structured-concurrency.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun main() = runBlocking {          // parent scope
+    launch {                        // child 1 (son)
+        println("Child 1 start")
+        delay(1000)
+        println("Child 1 end")
+    }
+    launch {                        // child 2 (daughter)
+        println("Child 2 start")
+        delay(500)
+        println("Child 2 end")
+    }
+    println("Parent end of block")
+}</code></pre></div>
+  <p>runBlocking prints "Parent end of block" first, but it does not exit until both children finish. This is structured concurrency.</p>
+  <p><strong>Common mistake:</strong> launching a coroutine that is not needed. A child that outlives its parent breaks the rule and can leak resources. Always start work inside the scope that owns its lifetime.</p>
+
+  <h3 id="dispatchers">4.3.3 Dispatchers and Their Types</h3>
+  <p>A dispatcher is a part of the CoroutineContext that decides which thread (or thread pool) a coroutine runs on. It controls where the coroutine starts and where it resumes after a suspension. If no dispatcher is given, the coroutine inherits the dispatcher from its parent or scope.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>dispatcher-usage.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>launch(Dispatchers.IO) { /* runs on IO thread pool */ }
+async(Dispatchers.Default) { /* runs on Default thread pool */ }
+withContext(Dispatchers.Main) { /* runs on the main (UI) thread */ }</code></pre></div>
+
+  <h4>Types of Dispatchers</h4>
+  <p>Kotlin provides four standard dispatchers in the Dispatchers object, plus custom dispatchers.</p>
+
+  <h4>1. Dispatchers.Main</h4>
+  <ul>
+    <li>Runs the coroutine on the main (UI) thread.</li>
+    <li>Used for updating UI, handling click events and observing LiveData/StateFlow.</li>
+    <li>Available on Android (needs the kotlinx-coroutines-android dependency). On a plain JVM console program it throws IllegalStateException because no Main dispatcher exists.</li>
+    <li>Rule: never do long-running or blocking work here, or the app will freeze (ANR: Application Not Responding).</li>
+  </ul>
+  <p>Dispatchers.Main.immediate runs the code immediately if already on the main thread, instead of posting it to the queue. viewModelScope and lifecycleScope use it by default.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>dispatchers-main.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>lifecycleScope.launch(Dispatchers.Main) {
+    textView.text = "Updated on UI thread"
+}</code></pre></div>
+
+  <h4>2. Dispatchers.IO</h4>
+  <ul>
+    <li>Designed for blocking input/output operations.</li>
+    <li>Typical uses: network calls, file read/write, database (Room/SQLite) access, SharedPreferences/DataStore.</li>
+    <li>Backed by a shared pool of threads that can grow large (64 threads, or the number of CPU cores if that is larger), because IO threads spend most of their time waiting.</li>
+  </ul>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>dispatchers-io.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>withContext(Dispatchers.IO) {
+    val response = api.getUsers()       // network call
+}</code></pre></div>
+
+  <h4>3. Dispatchers.Default</h4>
+  <ul>
+    <li>Designed for CPU-intensive work.</li>
+    <li>Typical uses: sorting large lists, JSON parsing, image processing, complex calculations, encryption.</li>
+    <li>Backed by a thread pool whose size equals the number of CPU cores (minimum 2).</li>
+    <li>It is the default dispatcher when a coroutine is launched from GlobalScope or a scope with no dispatcher specified.</li>
+  </ul>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>dispatchers-default.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>withContext(Dispatchers.Default) {
+    val sorted = bigList.sortedBy { it.price }
+}</code></pre></div>
+  <p>Dispatchers.IO and Dispatchers.Default share the same underlying thread pool. Switching between them is cheap, because it often doesn't require a thread switch.</p>
+
+  <h4>4. Dispatchers.Unconfined</h4>
+  <ul>
+    <li>Starts the coroutine in the caller's thread.</li>
+    <li>After the first suspension, it resumes in whatever thread the suspending function used, so it is not confined to any particular thread.</li>
+    <li>Not recommended for normal use. It is suitable only for special cases such as testing, or code that doesn't touch shared state or the UI.</li>
+  </ul>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>dispatchers-unconfined.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>launch(Dispatchers.Unconfined) {
+    println("Before: ${Thread.currentThread().name}")   // main
+    delay(500)
+    println("After:  ${Thread.currentThread().name}")   // a different thread
+}</code></pre></div>
+
+  <h4>5. Custom Dispatchers</h4>
+  <p>You can create your own dispatcher when you need a dedicated thread or pool.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>custom-dispatchers.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>// Single dedicated thread
+val single = newSingleThreadContext("MyThread")
+
+// From a Java Executor
+val executor = Executors.newFixedThreadPool(4)
+val custom = executor.asCoroutineDispatcher()
+
+// Restrict parallelism of an existing dispatcher
+val limited = Dispatchers.IO.limitedParallelism(2)</code></pre></div>
+  <p>Dispatchers created from an executor or newSingleThreadContext hold threads, so they must be closed (close()) when no longer needed. newSingleThreadContext is marked as a delicate API for this reason.</p>
+
+  <h4>Quick Comparison of Dispatchers</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Dispatcher</th><th>Thread</th><th>Best for</th><th>Pool size</th></tr></thead>
+      <tbody>
+        <tr><td>Main</td><td>Android main (UI) thread</td><td>UI updates, click events, observing state</td><td>1</td></tr>
+        <tr><td>IO</td><td>Shared IO pool</td><td>Network, files, database, DataStore</td><td>64, or CPU cores if larger</td></tr>
+        <tr><td>Default</td><td>Shared compute pool</td><td>Sorting, parsing, image work, calculations</td><td>CPU cores (minimum 2)</td></tr>
+        <tr><td>Unconfined</td><td>Caller thread, then any thread</td><td>Testing and special cases only</td><td>None</td></tr>
+        <tr><td>Custom</td><td>Thread or pool you create</td><td>Isolation or limited parallelism</td><td>You choose</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
-<div class="callout"><strong>Notes status</strong>This unit is mapped to the course outline and ready for detailed examples, diagrams, and exercises.</div></section><div class="next-unit"><p>Next: move beyond the screen into background work.</p><a href="unit5.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
+</section><div class="next-unit"><p>Next: move beyond the screen into background work.</p><a href="unit5.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
