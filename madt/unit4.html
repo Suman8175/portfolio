@@ -461,5 +461,92 @@ val limited = Dispatchers.IO.limitedParallelism(2)</code></pre></div>
       </tbody>
     </table>
   </div>
+
+  <h2 id="exception-handling">4.4 Exception Handling And Suspend in Coroutines</h2>
+  <h3 id="exception-handling-basics">4.4.1 Exception Handling Basics</h3>
+  <p>An exception is an error that occurs while a program is running and disturbs its normal flow. In coroutines, how it behaves depends on which builder started the coroutine and where the coroutine sits in the tree.</p>
+
+  <h4>Exception propagation</h4>
+  <p>When a child fails (in a normal scope):</p>
+  <ol>
+    <li>The failed child passes the exception to its parent.</li>
+    <li>The parent cancels its other children.</li>
+    <li>The parent cancels itself.</li>
+    <li>The exception moves further up the tree.</li>
+  </ol>
+
+  <h4>Using try-catch</h4>
+  <p>Put try-catch inside the coroutine, around the code that can fail.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>try-catch.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    launch {
+        try {
+            throw RuntimeException("Network error")
+        } catch (e: RuntimeException) {
+            println("Caught: ${e.message}")
+        }
+    }
+    println("Done")
+}</code></pre></div>
+
+  <h4>CoroutineExceptionHandler</h4>
+  <p>It is a last-resort handler for uncaught exceptions, mainly used for logging or showing an error message.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>coroutine-exception-handler.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun main() = runBlocking {
+    val handler = CoroutineExceptionHandler { _, e ->
+        println("Handler got: ${e.message}")
+    }
+    val scope = CoroutineScope(Job())
+    val job = scope.launch(handler) {
+        throw RuntimeException("Boom")
+    }
+    job.join()
+}</code></pre></div>
+
+  <h4>CancellationException</h4>
+  <p>Coroutines use CancellationException to signal cancellation. It is treated as normal: it does not cancel the parent and the handler ignores it.</p>
+  <p>Do not accidentally swallow it. If you catch a broad Exception, rethrow it:</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>cancellation-exception.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>try {
+    delay(1000)
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    println("Real error: ${e.message}")
+}</code></pre></div>
+
+  <h3 id="supervisor-scope">4.4.2 Supervisor Scope</h3>
+  <p>supervisorScope is a suspending function that creates a scope in which the failure of one child does not cancel the other children or the parent.</p>
+  <p>It is useful when tasks are independent. For example, a dashboard loads news, weather and profile. If weather fails, the other two should still load.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>supervisor-scope.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun main() = runBlocking {
+    val handler = CoroutineExceptionHandler { _, e ->
+        println("Handled: ${e.message}")
+    }
+    supervisorScope {
+        launch(handler) {
+            delay(100)
+            throw RuntimeException("Task A failed")
+        }
+        launch {
+            delay(200)
+            println("Task B completed")
+        }
+    }
+    println("Scope finished")
+}</code></pre></div>
+
+  <h3 id="suspend-functions">4.4.3 Suspend Functions in Coroutines</h3>
+  <p>A suspend function is a function marked with the suspend keyword. It can pause its execution and resume later without blocking the thread.</p>
+  <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>suspend-function.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>suspend fun fetchData(): String {
+    delay(1000)
+    return "Data received"
+}</code></pre></div>
+
+  <h4>Rules and features</h4>
+  <ul>
+    <li>It can be called only from a coroutine or another suspend function.</li>
+    <li>It can call both normal and suspend functions.</li>
+    <li>It can return values like any function.</li>
+    <li>The suspend keyword alone does not create a coroutine or move work to a background thread.</li>
+  </ul>
 </div>
 </section><div class="next-unit"><p>Next: move beyond the screen into background work.</p><a href="unit5.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
