@@ -5,6 +5,10 @@
     <a class="topic-card" href="#sqlite"><h3>5.1 SQLite</h3><p>Introduction and basic structure concepts of SQLite.</p></a>
     <a class="topic-card" href="#sqlite-introduction"><h3>5.1.1 Introduction to SQLite</h3><p>Features and uses of the SQLite database in Android applications.</p></a>
     <a class="topic-card" href="#sqlite-basic-structure"><h3>5.1.2 Basic SQLite Structure Concepts</h3><p>Databases, tables, records, fields, keys, data types, and CRUD operations.</p></a>
+    <a class="topic-card" href="#sqlite-open-helper"><h3>5.1.3 SQLiteOpenHelper</h3><p>Create, open, and manage SQLite databases with onCreate(), onUpgrade(), and the database properties.</p></a>
+    <a class="topic-card" href="#sqlite-database-class"><h3>5.1.4 SQLiteDatabase</h3><p>Run SQL statements and database operations with the SQLiteDatabase class.</p></a>
+    <a class="topic-card" href="#sqlite-create-database"><h3>5.1.5 Steps to Create the Database</h3><p>Create the DatabaseHelper class, override its methods, and initialize it in MainActivity.</p></a>
+    <a class="topic-card" href="#sqlite-crud-operations"><h3>5.1.6 CRUD Operations</h3><p>Create, Read, Update, and Delete records, with colour-coded DatabaseHelper and UI code.</p></a>
   </div>
   <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
   <div class="notes-content">
@@ -158,5 +162,585 @@ WHERE Student_ID = 102;</code></pre></div>
 WHERE Student_ID = 101;</code></pre></div>
     <p>This deletes the record of the student whose ID is 101.</p>
     <p>These four main data operations—Create, Read, Update, and Delete—are commonly known as CRUD operations.</p>
+
+    <h3 id="sqlite-open-helper">5.1.3 SQLiteOpenHelper</h3>
+    <p><strong>SQLiteOpenHelper</strong> is a built-in Android class used to create, open, and manage SQLite databases.</p>
+    <p>It simplifies database management by providing methods that handle database creation and database version upgrades.</p>
+    <p>Instead of manually creating a database every time the application runs, we extend the SQLiteOpenHelper class and implement its required methods.</p>
+    <p>There are four important methods and properties of it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method / Property</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>onCreate()</code></td><td>Called when the database is created for the first time.</td></tr>
+          <tr><td><code>onUpgrade()</code></td><td>Called when the database version is increased.</td></tr>
+          <tr><td><code>writableDatabase</code></td><td>Opens the database for reading and writing.</td></tr>
+          <tr><td><code>readableDatabase</code></td><td>Opens the database for reading.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>1. onCreate()</h4>
+    <p>This method is automatically called when the database is created for the first time.</p>
+    <p>We generally write SQL CREATE TABLE statements inside this method.</p>
+    <p>Example:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>onCreate.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>override fun onCreate(db: SQLiteDatabase) {
+
+    val query = """
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            phone TEXT,
+            age INTEGER
+        )
+    """
+
+    db.execSQL(query)
+}</code></pre></div>
+    <div class="callout"><strong>Important</strong>onCreate() is not executed every time the application starts. It is executed when Android creates the database for the first time.</div>
+
+    <h4>2. onUpgrade()</h4>
+    <p>This method is called when the database version is increased.</p>
+    <p>It is mainly used when we need to modify the existing database structure, such as:</p>
+    <ul>
+      <li>Adding a new column.</li>
+      <li>Creating a new table.</li>
+      <li>Removing an existing table.</li>
+      <li>Changing the database structure.</li>
+    </ul>
+    <p>Example:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>onUpgrade.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>override fun onUpgrade(
+    db: SQLiteDatabase,
+    oldVersion: Int,
+    newVersion: Int
+) {
+
+    if (oldVersion &lt; 2) {
+        db.execSQL(
+            "ALTER TABLE users ADD COLUMN email TEXT"
+        )
+    }
+}</code></pre></div>
+    <p>Here, we are adding a new email column to the existing users table.</p>
+
+    <h4>3. writableDatabase</h4>
+    <p>writableDatabase opens the database in read-and-write mode.</p>
+    <p>It is used when we want to:</p>
+    <ul>
+      <li>Insert records.</li>
+      <li>Update records.</li>
+      <li>Delete records.</li>
+      <li>Execute SQL statements that modify the database.</li>
+    </ul>
+    <p>Example:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>writable.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>val db = writableDatabase</code></pre></div>
+
+    <h4>4. readableDatabase</h4>
+    <p>readableDatabase opens the database for reading.</p>
+    <p>It is commonly used when we want to retrieve records from the database.</p>
+    <p>Example:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>readable.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>val db = readableDatabase</code></pre></div>
+
+    <h3 id="sqlite-database-class">5.1.4 SQLiteDatabase</h3>
+    <p><strong>SQLiteDatabase</strong> is a class in Android that provides methods to perform database operations.</p>
+    <p>It represents an actual SQLite database and allows us to execute SQL queries or use built-in database methods.</p>
+    <p>In simple words:</p>
+    <ul>
+      <li>SQLiteOpenHelper manages database creation and version upgrades.</li>
+      <li>SQLiteDatabase performs operations on the database.</li>
+    </ul>
+    <h4>Important methods of SQLiteDatabase</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>execSQL()</code></td><td>Executes SQL statements such as CREATE, ALTER and DROP.</td></tr>
+          <tr><td><code>insert()</code></td><td>Inserts a new record into a table.</td></tr>
+          <tr><td><code>update()</code></td><td>Updates existing records.</td></tr>
+          <tr><td><code>delete()</code></td><td>Deletes records from a table.</td></tr>
+          <tr><td><code>rawQuery()</code></td><td>Executes a SELECT SQL query and returns a Cursor.</td></tr>
+          <tr><td><code>query()</code></td><td>Retrieves records using Android's query method.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="sqlite-create-database">5.1.5 Steps to Create the Database</h3>
+
+    <h4>Step 1: Create a DatabaseHelper class</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>DatabaseHelper.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>class DatabaseHelper(context: Context): SQLiteOpenHelper(context,"MyNotes", null,1) {</code></pre></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>context</code></td><td>Provides access to application-related information and resources.</td></tr>
+          <tr><td><code>"MyNotes"</code></td><td>Name of the SQLite database.</td></tr>
+          <tr><td><code>null</code></td><td>Uses the default cursor factory.</td></tr>
+          <tr><td><code>1</code></td><td>Initial database version.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Step 2: Override onCreate()</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>onCreate.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>override fun onCreate(db: SQLiteDatabase) {
+
+    val query = """
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            phone TEXT,
+            age INTEGER
+        )
+    """
+
+    db.execSQL(query)
+}</code></pre></div>
+
+    <h4>Step 3: Override onUpgrade()</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>onUpgrade.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>override fun onUpgrade(
+    db: SQLiteDatabase,
+    oldVersion: Int,
+    newVersion: Int
+) {
+
+}</code></pre></div>
+
+    <h4>Step 4: Initialize the DatabaseHelper object</h4>
+    <p>In MainActivity, create an object of the DatabaseHelper class.</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>MainActivity.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+
+        super.onCreate(savedInstanceState)
+
+        val db = DatabaseHelper(this)
+
+        setContent {
+            MyApplicationTheme {
+                MyCustomPage(db)
+            }
+        }
+    }
+}</code></pre></div>
+
+    <h3 id="sqlite-crud-operations">5.1.6 CRUD Operations</h3>
+
+    <h4>CREATE Operation &ndash; Inserting Data</h4>
+    <p>The Create operation is used to insert new records into a database table.</p>
+    <p>In SQLite, we can use the <code>insert()</code> method of the SQLiteDatabase class to insert data.</p>
+    <p>Syntax:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>insert-syntax</span><button class="copy-code" type="button">Copy</button></div><pre><code>db.insert(TABLE_NAME, NULLCOLUMNHACK, CONTENTVALUES)</code></pre></div>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>insertData.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun insertData(
+    name: String,
+    phone: String,
+    age: Int
+): Long {
+
+    val db = writableDatabase
+
+    val values = ContentValues().apply {
+        put("name", name)
+        put("phone", phone)
+        put("age", age)
+    }
+
+    return db.insert("users", null, values)
+}</code></pre></div>
+    <ul>
+      <li><code>writableDatabase</code> opens the database in read-and-write mode.</li>
+      <li><code>ContentValues</code> is a class used to store column names and their corresponding values before inserting or updating records.</li>
+    </ul>
+    <p>The <code>insert()</code> method inserts a new record into the specified table.</p>
+    <p>It accepts three parameters:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>"users"</code></td><td>Name of the table where data will be inserted.</td></tr>
+          <tr><td><code>null</code></td><td>Null column hack parameter; not needed for this example.</td></tr>
+          <tr><td><code>values</code></td><td>Contains the column names and their values.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>READ Operation &ndash; Retrieving Data</h4>
+    <p>The Read operation is used to retrieve existing records from the database.</p>
+    <p>In SQLite, we can use the <code>rawQuery()</code> or <code>query()</code> method to execute a SELECT statement.</p>
+    <p>Syntax:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>read-syntax</span><button class="copy-code" type="button">Copy</button></div><pre><code>db.rawQuery(QUERY)
+
+db.query(
+    table,
+    columns,
+    selection,
+    selectionArgs,
+    groupBy,
+    having,
+    orderBy
+)</code></pre></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>table</code></td><td>Name of the table</td></tr>
+          <tr><td><code>columns</code></td><td>Columns to retrieve</td></tr>
+          <tr><td><code>selection</code></td><td>WHERE condition</td></tr>
+          <tr><td><code>selectionArgs</code></td><td>Values for WHERE condition</td></tr>
+          <tr><td><code>groupBy</code></td><td>GROUP BY condition</td></tr>
+          <tr><td><code>having</code></td><td>HAVING condition</td></tr>
+          <tr><td><code>orderBy</code></td><td>ORDER BY condition</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>Kotlin Code</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>getAllData.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun getAllData(): Cursor {
+
+    val db = readableDatabase
+
+    return db.rawQuery(
+        "SELECT * FROM users",
+        null
+    )
+}</code></pre></div>
+    <p>A <strong>Cursor</strong> is an object that provides access to the rows returned by a database query. It allows us to move through the result records and retrieve individual column values.</p>
+
+    <h4>Example: Display all records</h4>
+    <p>We can use the <code>getAllData()</code> method to retrieve and display all users.</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>getAllUsers.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun getAllUsers(db: DatabaseHelper): List&lt;String&gt; {
+
+    val users = mutableListOf&lt;String&gt;()
+
+    val cursor = db.getAllData()
+
+    while (cursor.moveToNext()) {
+
+        val id = cursor.getInt( cursor.getColumnIndexOrThrow("id") )
+
+        val name = cursor.getString( cursor.getColumnIndexOrThrow("name") )
+
+        val phone = cursor.getString( cursor.getColumnIndexOrThrow("phone") )
+
+        val age = cursor.getInt( cursor.getColumnIndexOrThrow("age"))
+
+        users.add(
+            "ID: $id\nName: $name\nPhone: $phone\nAge: $age"
+        )
+    }
+
+    cursor.close()
+
+    return users
+}</code></pre></div>
+
+    <h4>UPDATE Operation &ndash; Modifying Data</h4>
+    <p>The Update operation is used to modify existing records in a database.</p>
+    <p>In SQLite, we use the <code>update()</code> method of the SQLiteDatabase class.</p>
+    <p>Syntax:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>update-syntax</span><button class="copy-code" type="button">Copy</button></div><pre><code>db.update(TABLE_NAME, CONTENTVALUES, WHERECLAUSE, WHEREARGS)</code></pre></div>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>updateData.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun updateData(
+    id: Int,
+    name: String,
+    phone: String,
+    age: Int
+): Int {
+
+    val db = writableDatabase
+
+    val values = ContentValues().apply {
+        put("name", name)
+        put("phone", phone)
+        put("age", age)
+    }
+
+    return db.update(
+        "users",
+        values,
+        "id = ?",
+        arrayOf(id.toString())
+    )
+}</code></pre></div>
+
+    <h4>DELETE Operation &ndash; Removing Data</h4>
+    <p>The Delete operation is used to permanently remove existing records from a database table.</p>
+    <p>In SQLite, we use the <code>delete()</code> method of the SQLiteDatabase class.</p>
+    <p>Syntax:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>delete-syntax</span><button class="copy-code" type="button">Copy</button></div><pre><code>db.delete(TABLE_NAME, WHERECLAUSE, WHEREARGS)</code></pre></div>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>deleteData.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>fun deleteData(id: Int): Int {
+
+    val db = writableDatabase
+
+    return db.delete(
+        "users",
+        "id = ?",
+        arrayOf(id.toString())
+    )
+}</code></pre></div>
+
+    <h4>Complete Code (use which modules are needed)</h4>
+    <p>The blocks below are colour-coded, so you can quickly find the code for each operation in an exam.</p>
+    <div class="crud-key">
+      <span><i class="key-create"></i>CREATE / INSERT &mdash; green</span>
+      <span><i class="key-read"></i>READ / SELECT &mdash; blue</span>
+      <span><i class="key-update"></i>UPDATE &mdash; amber</span>
+      <span><i class="key-delete"></i>DELETE &mdash; red</span>
+      <span><i class="key-base"></i>Common setup &mdash; plain</span>
+    </div>
+
+    <h5 class="crud-heading">Database Helper Class</h5>
+    <div class="code-card crud-code"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>DatabaseHelper.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>class DatabaseHelper(context: Context): SQLiteOpenHelper(context,"MyNotes", null,1) {
+<span class="crud-block crud-base">    override fun onCreate(db: SQLiteDatabase) {
+        val query = """
+            CREATE TABLE users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                phone TEXT,
+                age INTEGER
+            )
+        """
+        db.execSQL(query)
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+    }
+</span><span class="crud-block crud-create">    // CREATE (INSERT) - adds a new record
+    fun insertData( name: String, phone: String, age: Int): Long {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put("name", name)
+            put("phone", phone)
+            put("age", age)
+        }
+        return db.insert("users", null, values)
+    }
+</span><span class="crud-block crud-update">    // UPDATE - changes an existing record
+    fun updateData(id: Int, name: String, phone: String, age: Int): Int {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put("name", name)
+            put("phone", phone)
+            put("age", age)
+        }
+
+        return db.update("users", values, "id = ?", arrayOf(id.toString()))
+    }
+</span><span class="crud-block crud-delete">    // DELETE - removes a record
+    fun deleteData(id: Int): Int {
+
+        val db = writableDatabase
+
+        return db.delete("users", "id = ?", arrayOf(id.toString()))
+    }
+</span><span class="crud-block crud-read">    // READ (SELECT) - returns all records
+    fun getAllData(): Cursor {
+
+        val db = readableDatabase
+
+
+        return db.rawQuery(
+            "SELECT * FROM users",
+            null
+        )
+    }
+</span>}</code></pre></div>
+
+    <h5 class="crud-heading">UI Code</h5>
+    <div class="crud-key">
+      <span><i class="key-base"></i>Setup / layout &mdash; plain</span>
+      <span><i class="key-create"></i>Save button &rarr; INSERT &mdash; green</span>
+      <span><i class="key-update"></i>Update button &rarr; UPDATE &mdash; amber</span>
+      <span><i class="key-read"></i>Show data &rarr; SELECT &mdash; blue</span>
+    </div>
+    <div class="code-card crud-code"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>MainActivity.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code><span class="crud-block crud-base">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val db = DatabaseHelper(this)
+        setContent {
+            MyApplicationTheme {
+                    MyCustomPage(db)
+            }
+        }
+    }
+}
+</span>
+
+@Composable
+fun MyCustomPage(db: DatabaseHelper) {
+<span class="crud-block crud-base">    var name by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
+    var age by remember { mutableStateOf("") }
+    var users by remember { mutableStateOf(getAllUsers(db)) }
+
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+
+    ) {
+        Spacer(modifier = Modifier.height( 60.dp))
+        OutlinedTextField(
+            value = name,
+            onValueChange = {name = it},
+            label = {Text(text = "Name")},
+            shape = RoundedCornerShape(4.dp)
+        )
+
+        OutlinedTextField(
+            value = phoneNumber,
+            onValueChange = {phoneNumber = it},
+            label = {Text(text = "Phone Number")},
+            shape = RoundedCornerShape(4.dp)
+        )
+
+        OutlinedTextField(
+            value = age,
+            onValueChange = {age = it},
+            label = {Text(text = "Age")},
+            shape = RoundedCornerShape(4.dp),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number
+            )
+        )
+</span>
+<span class="crud-block crud-create">        // Save button logic start (CREATE / INSERT)
+        Button(
+            onClick = {
+                val saved = saveData(name,age,phoneNumber,db,context)
+                if (saved){
+                    name=""
+                    age=""
+                    phoneNumber=""
+                   users= getAllUsers(db)
+                }
+            },
+            enabled = true,
+            shape = RoundedCornerShape(122.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Red,
+                contentColor = Color.Yellow
+            )
+        ) {
+            Text(text = "Save")
+            Spacer(modifier = Modifier.padding(horizontal =  5.dp))
+        }
+        // Save button logic end
+</span>
+<span class="crud-block crud-update">        // Update button logic start (UPDATE)
+        Button(
+            onClick = {
+                val update = updateData(1,name,age,phoneNumber,db,context)
+                if (update){
+                    name=""
+                    age=""
+                    phoneNumber=""
+                }
+            },
+            enabled = true,
+            shape = RoundedCornerShape(122.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Red,
+                contentColor = Color.Yellow
+            )
+        ) {
+            Text(text = "Update")
+            Spacer(modifier = Modifier.padding(horizontal =  5.dp))
+        }
+        // Update button logic end
+</span>
+<span class="crud-block crud-read">        // Show data (READ / SELECT)
+        users.forEach { user -&gt;
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 4.dp
+                ),
+
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ) {
+
+                Text(
+                    text = user,
+                    modifier = Modifier.padding(16.dp),
+                    color = Color.Black
+                )
+            }
+        }
+
+        // Showing data end
+</span>
+    }
+}
+
+<span class="crud-block crud-update">// Update logic function (UPDATE)
+fun updateData(id:Int ,name: String, age: String, phoneNumber: String, db: DatabaseHelper, context: Context): Boolean{
+
+    val result = db.updateData(id, name, phoneNumber, age.toInt())
+    if (result &gt; 0) {
+        println("Data updated successfully!")
+        return true
+    } else {
+        println("No record found!")
+        return false
+    }
+}
+</span>
+
+<span class="crud-block crud-create">// Save logic function (CREATE / INSERT)
+fun saveData(name: String, age: String, phoneNumber: String, db: DatabaseHelper, context: Context): Boolean{
+    val ageValue = age.toIntOrNull()
+    if (ageValue == null || ageValue &lt;= 0) {
+        println("Please enter a valid age")
+        return false
+    }
+
+    val result = db.insertData( name, phoneNumber, ageValue)
+
+    if (result != -1L) {
+        Toast.makeText(context, "Saved",Toast.LENGTH_SHORT).show()
+        return true
+    } else {
+        Toast.makeText(context, "Saving failed",Toast.LENGTH_SHORT).show()
+        return false
+    }
+}
+</span>
+
+<span class="crud-block crud-read">// Get logic function (READ / SELECT)
+fun getAllUsers(db: DatabaseHelper) : List&lt;String&gt;{
+    val users = mutableListOf&lt;String&gt;()
+    val cursor = db.getAllData()
+
+    while (cursor.moveToNext()) {
+        val id = cursor.getInt(
+            cursor.getColumnIndexOrThrow("id")
+        )
+
+        val name = cursor.getString(
+            cursor.getColumnIndexOrThrow("name")
+        )
+
+        val phone = cursor.getString(
+            cursor.getColumnIndexOrThrow("phone")
+        )
+
+        val age = cursor.getInt(
+            cursor.getColumnIndexOrThrow("age")
+        )
+
+        users.add(
+            "ID: $id\nName: $name\nPhone: $phone\nAge: $age"
+        )
+    }
+    cursor.close()
+    return users
+}
+</span></code></pre></div>
+    <p>Note: The UI code above has a Save button (INSERT) and an Update button (UPDATE). The delete operation is called only from the DatabaseHelper class in this example.</p>
   </div>
 </section><div class="next-unit"><p>Next: make the app feel alive with visuals and media.</p><a href="unit6.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
