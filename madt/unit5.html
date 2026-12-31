@@ -9,6 +9,9 @@
     <a class="topic-card" href="#sqlite-database-class"><h3>5.1.4 SQLiteDatabase</h3><p>Run SQL statements and database operations with the SQLiteDatabase class.</p></a>
     <a class="topic-card" href="#sqlite-create-database"><h3>5.1.5 Steps to Create the Database</h3><p>Create the DatabaseHelper class, override its methods, and initialize it in MainActivity.</p></a>
     <a class="topic-card" href="#sqlite-crud-operations"><h3>5.1.6 CRUD Operations</h3><p>Create, Read, Update, and Delete records, with colour-coded DatabaseHelper and UI code.</p></a>
+    <a class="topic-card" href="#room-database"><h3>5.2 Room Database</h3><p>Room persistence library over SQLite in Android Jetpack.</p></a>
+    <a class="topic-card" href="#room-introduction"><h3>5.2.1 Introduction to Room</h3><p>Definition, advantages, main components, and important annotations of Room.</p></a>
+    <a class="topic-card" href="#room-setup"><h3>5.2.2 Setting up Room Library in Android Project</h3><p>Add the Room dependency and the KSP plugin in Gradle files.</p></a>
   </div>
   <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
   <div class="notes-content">
@@ -742,5 +745,81 @@ fun getAllUsers(db: DatabaseHelper) : List&lt;String&gt;{
 }
 </span></code></pre></div>
     <p>Note: The UI code above has a Save button (INSERT) and an Update button (UPDATE). The delete operation is called only from the DatabaseHelper class in this example.</p>
+
+    <h2 id="room-database">5.2 Room Database</h2>
+
+    <h3 id="room-introduction">5.2.1 Introduction to Room</h3>
+
+    <h4>Definition</h4>
+    <p>Room is a persistence library from Android Jetpack that provides an abstraction layer over SQLite. We describe tables as classes and operations as functions, and Room generates the database code for it.</p>
+    <p>Persistence means that data stays saved after the app is closed or the phone is restarted.</p>
+    <p>Room does not replace SQLite. The data is still stored in an SQLite database; Room only makes it easier and safer to use.</p>
+
+    <h4>Advantages</h4>
+    <ul>
+      <li>Compile-time verification: wrong table or column names in a query stop the build.</li>
+      <li>Less code: annotations such as <code>@Insert</code> and <code>@Delete</code> need no SQL.</li>
+      <li>Object mapping: rows are converted to objects automatically.</li>
+      <li>Works with coroutines, Flow and LiveData, so the screen can update when data changes.</li>
+      <li>Offline support: data can be shown even without internet.</li>
+    </ul>
+
+    <h4>Main components</h4>
+    <p>Room has three main components:</p>
+    <ol>
+      <li><strong>Entity</strong> (<code>@Entity</code>): a class that represents a table. Each object is one row and each property is one column.</li>
+      <li><strong>DAO</strong> (<code>@Dao</code>): an interface containing the functions that access the data.</li>
+      <li><strong>Database</strong> (<code>@Database</code>): an abstract class that extends RoomDatabase, lists the entities and gives access to the DAOs.</li>
+    </ol>
+
+    <h4>Important annotations</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Annotation</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>@Entity</code></td><td>Marks a class as a table</td></tr>
+          <tr><td><code>@PrimaryKey</code></td><td>Marks the unique identifier of a row</td></tr>
+          <tr><td><code>@ColumnInfo</code></td><td>Changes column details, such as its name</td></tr>
+          <tr><td><code>@Dao</code></td><td>Marks a Data Access Object</td></tr>
+          <tr><td><code>@Insert, @Update, @Delete</code></td><td>Ready-made write operations</td></tr>
+          <tr><td><code>@Query</code></td><td>Runs your own SQL statement</td></tr>
+          <tr><td><code>@Database</code></td><td>Marks the database class</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="room-setup">5.2.2 Setting up Room Library in Android Project</h3>
+
+    <h4>Requirements</h4>
+    <ul>
+      <li>Android Studio with an Android project</li>
+      <li>minSdk 23 or higher (required by Room 2.8</li>
+      <li>The google() repository added in settings.gradle.kts</li>
+    </ul>
+
+    <h4>Step 1: Add room dependency in build.gradle file for your app</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>build.gradle.kts</span><button class="copy-code" type="button">Copy</button></div><pre><code>dependencies {
+    implementation("androidx.room:room-runtime:2.8.5")
+}</code></pre></div>
+
+    <h4>Step 2: Add Kotlin Symbol Processing (KSP) plugin</h4>
+
+    <p>a) Declare the KSP plugin in your top level/ Project Level build.gradle.kts file</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>build.gradle.kts (Project)</span><button class="copy-code" type="button">Copy</button></div><pre><code>plugins {
+    id("com.google.devtools.ksp") version "2.3.4" apply false
+}</code></pre></div>
+
+    <p>b) Enable KSP in your module-level/ app level build.gradle.kts file:</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>build.gradle.kts (Module)</span><button class="copy-code" type="button">Copy</button></div><pre><code>plugins {
+    id("com.google.devtools.ksp")
+}</code></pre></div>
+
+    <p>c) Add the dependency in build.gradle file</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>build.gradle.kts</span><button class="copy-code" type="button">Copy</button></div><pre><code>dependencies {
+    ksp("androidx.room:room-compiler:2.5.0")
+
+}</code></pre></div>
+
+    <h4>Step 3. Click Sync Now and wait for Gradle to finish.</h4>
   </div>
 </section><div class="next-unit"><p>Next: make the app feel alive with visuals and media.</p><a href="unit6.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
