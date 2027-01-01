@@ -12,6 +12,7 @@
     <a class="topic-card" href="#room-database"><h3>5.2 Room Database</h3><p>Room persistence library over SQLite in Android Jetpack.</p></a>
     <a class="topic-card" href="#room-introduction"><h3>5.2.1 Introduction to Room</h3><p>Definition, advantages, main components, and important annotations of Room.</p></a>
     <a class="topic-card" href="#room-setup"><h3>5.2.2 Setting up Room Library in Android Project</h3><p>Add the Room dependency and the KSP plugin in Gradle files.</p></a>
+    <a class="topic-card" href="#room-crud-operations"><h3>5.2.3 CRUD Operations Using Room</h3><p>Entity, DAO, Database class, and Compose UI for insert, read, update, and delete.</p></a>
   </div>
   <p class="empty-state" id="empty-state">No topic matches that search yet.</p>
   <div class="notes-content">
@@ -821,5 +822,179 @@ fun getAllUsers(db: DatabaseHelper) : List&lt;String&gt;{
 }</code></pre></div>
 
     <h4>Step 3. Click Sync Now and wait for Gradle to finish.</h4>
+
+    <h3 id="room-crud-operations">5.2.3 CRUD Operations Using Room</h3>
+    <p>This example stores employee records in a Room database and performs the four CRUD operations: Create, Read, Update, and Delete.</p>
+
+    <h4>1. Create the Entity</h4>
+    <p>An entity is a class that represents a table in the SQLite database. The class is the table, and each property is a column.</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>Employee.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>@Entity(tableName = "employee")
+data class Employee (
+
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+
+    val name: String,
+
+    val age: Int
+)</code></pre></div>
+    <p>Room automatically creates a table equivalent to this class in SQLite.</p>
+
+    <h4>2. Creating the DAO</h4>
+    <p>A DAO (Data Access Object) is an interface or abstract class, marked with <code>@Dao</code>, that defines the functions used to access the database. You only declare the functions; Room generates their code at compile time.</p>
+    <p>DAOs keep database code separate from user interface code, which makes the app easier to maintain and test.</p>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>EmployeeDAO.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>@Dao
+interface EmployeeDAO {
+
+    // CREATE
+    @Insert
+    suspend fun insert(employee: Employee): Long
+
+    // READ
+    @Query("SELECT * FROM Employee")
+    suspend fun getAllEmployee(): List&lt;Employee&gt;
+
+    // UPDATE
+    @Update
+    suspend fun update(employee: Employee): Int
+
+    // DELETE
+    @Delete
+    suspend fun delete(employee: Employee): Int
+
+
+    @Query("SELECT * FROM EMPLOYEE ORDER BY name ASC")
+    fun getAllEmployees(): Flow&lt;List&lt;Employee&gt;&gt;
+
+    @Query("SELECT * FROM EMPLOYEE WHERE id = :id")
+    suspend fun getEmployeeById(id: Int): Employee?
+
+}</code></pre></div>
+    <h4>@Insert</h4>
+    <p>Adds one or more rows. It can return the new row ID (Long), or a list of IDs for a list.</p>
+    <h4>@Update and @Delete</h4>
+    <p>Both take entity objects and find the matching row by its primary key. Both can return an Int, the number of rows affected. A result of 0 means no row matched.</p>
+    <h4>@Query</h4>
+    <p><code>@Query</code> is used for SELECT and for custom UPDATE or DELETE statements.</p>
+
+    <h4>3. Create the DatabaseHelper class which extends RoomDatabase</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>DBHelper.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>@Database(
+    entities = [Employee::class],
+    version = 1
+)
+abstract class DBHelper: RoomDatabase() {
+
+    abstract fun employeeDao(): EmployeeDAO
+
+    companion object {
+
+        fun getDatabase(context: Context): DBHelper {
+            return Room.databaseBuilder(
+                        context.applicationContext,
+                        DBHelper::class.java,
+                        "employee_db"
+                    ).fallbackToDestructiveMigration(true)
+                .build()
+        }
+    }
+
+}</code></pre></div>
+
+    <h4>4. Update/Show in UI</h4>
+    <div class="code-card"><div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span>MainActivity.kt</span><button class="copy-code" type="button">Copy</button></div><pre><code>class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val db = DBHelper.getDatabase(this)
+        setContent {
+            MyApplicationTheme {
+                    MyCustomPage(db)
+            }
+        }
+    }
+}
+
+@Composable
+fun MyCustomPage(db: DBHelper) {
+    var name by remember { mutableStateOf("") }
+    var age by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    var employees by remember { mutableStateOf(listOf&lt;Employee&gt;()) }
+
+    LaunchedEffect(Unit) {
+        employees = db.employeeDao().getAllEmployee()
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Employee Name") }
+        )
+
+        OutlinedTextField(
+            value = age,
+            onValueChange = { age = it },
+            label = { Text("Employee Age") }
+        )
+
+        // Save button
+        Button(
+            onClick = {
+                scope.launch {
+                    val emp = Employee(
+                        name = name,
+                        age = age.toInt()
+                    )
+                    val id = db.employeeDao().insert(emp)
+                    Log.d("Suman", id.toString())
+                    employees = db.employeeDao().getAllEmployee()
+                }
+            }
+        ) {
+            Text("Save")
+        }
+
+        // Update Button
+        Button(
+            onClick = {
+                scope.launch {
+                    val emp = Employee(
+                        id = 1,
+                        name = name,
+                        age = age.toInt()
+                    )
+                    val rows = db.employeeDao().update(emp)
+                    Log.d("Suman", rows.toString())
+                    employees = db.employeeDao().getAllEmployee()
+                }
+            }
+        ) {
+            Text("Update")
+        }
+
+        // Show Data Button
+        Button(
+            onClick = {
+                scope.launch {
+                    employees = db.employeeDao().getAllEmployee()
+                }
+            }
+        ) {
+            Text("Show Employees")
+        }
+
+        employees.forEach { emp -&gt;
+            Text("ID: ${emp.id}  Name: ${emp.name}  Age: ${emp.age}")
+        }
+    }
+}</code></pre></div>
+    <p>Note: The Update button changes the record whose ID is 1. The Delete operation is declared in the DAO with <code>@Delete</code>, but this page has no Delete button.</p>
   </div>
 </section><div class="next-unit"><p>Next: make the app feel alive with visuals and media.</p><a href="unit6.html">Next unit &rarr;</a></div></div></main></div><script src="app.js"></script></body></html>
